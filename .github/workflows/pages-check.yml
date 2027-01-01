@@ -1,0 +1,40 @@
+name: Diagnose Pages API
+
+on:
+  push:
+    paths:
+      - '.github/workflows/pages-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Probe Pages API
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "=== POST pages ==="
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages" -f build_type=workflow 2>&1 || true
+            echo
+            echo "=== GET pages ==="
+            gh api "repos/$GITHUB_REPOSITORY/pages" 2>&1 || true
+            echo
+            echo "=== Token scopes ==="
+            curl -sS -D - -o /dev/null -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/user | grep -i '^x-oauth-scopes' || true
+          } > pages-diag.txt
+      - name: Commit diagnostic
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pages-diag.txt
+          git commit -m "chore: record Pages API diagnostic"
+          git push origin HEAD:main
