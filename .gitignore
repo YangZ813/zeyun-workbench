@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Local runtime data (contains real business data - never commit)
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Build outputs (download installers from GitHub Releases)
+dist/
+build/
+build-tools/
+操作说明视频/
+操作说明视频.zip
+
+# Logs and local environment
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,28 @@
+{
+  "name": "axis-cnc-mes",
+  "version": "1.0.0",
+  "description": "泽云工作台 · CNC 智能生产管理系统（智能排产 · 扫码报工 · 全流程追溯）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node scripts/reset-data.js",
+    "test": "node scripts/smoke-test.js",
+    "build:offline": "node scripts/build-offline.js"
+  },
+  "keywords": [
+    "cnc",
+    "mes",
+    "排产",
+    "生产管理",
+    "扫码报工"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "postject": "^1.0.0-alpha.6",
+    "resedit": "^3.1.1"
+  }
+}

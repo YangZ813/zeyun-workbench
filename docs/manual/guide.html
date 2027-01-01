@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>泽云工作台 · CNC 生产管理系统 详细操作说明</title>
+<style>
+:root{
+  --navy:#0b1526; --navy-2:#101d33; --navy-3:#172a46; --ink:#122033; --muted:#5f6f85; --line:#e4e9f0;
+  --bg:#f5f7fb; --card:#ffffff; --orange:#f97316; --orange-2:#ea580c; --orange-soft:#fff3e8;
+  --green:#0e9f6e; --green-soft:#eafaf3; --blue:#2563eb; --blue-soft:#eef4ff; --red:#dc2626; --red-soft:#fef2f2;
+  --radius:16px; --shadow:0 10px 30px rgba(11,21,38,.07); --mono:'Consolas','SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,-apple-system,sans-serif;font-size:14.5px;line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit}
+#progress{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#f97316,#fb923c);z-index:999;transition:width .08s linear}
+.layout{display:flex;min-height:100vh}
+/* Sidebar */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:292px;background:linear-gradient(180deg,#0b1526 0%,#0e1a2e 55%,#13233b 100%);color:#c8d2e0;z-index:100;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.08)}
+.sb-brand{padding:22px 20px 14px;display:flex;gap:12px;align-items:center;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fb923c,#ea580c);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;box-shadow:0 6px 16px rgba(234,88,12,.35)}
+.sb-brand b{display:block;font-size:17px;color:#fff;letter-spacing:.5px}
+.sb-brand span{display:block;font-size:11px;color:#8fa1ba;letter-spacing:.8px;margin-top:1px}
+.sb-search{padding:12px 16px 8px;position:relative}
+.sb-search input{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#e5edf8;border-radius:10px;padding:8px 12px 8px 32px;font-size:12.5px;outline:none}
+.sb-search input::placeholder{color:#7f91aa}
+.sb-search input:focus{border-color:#fb923c;background:rgba(255,255,255,.1)}
+.sb-search svg{position:absolute;left:26px;top:50%;transform:translateY(-35%);color:#7f91aa}
+.sb-toc{flex:1;overflow-y:auto;padding:6px 12px 20px;scrollbar-width:thin;scrollbar-color:#334763 transparent}
+.sb-group{font-size:10.5px;letter-spacing:1.4px;color:#6f819a;padding:14px 10px 5px;font-weight:700}
+.sb-toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;color:#b7c3d5;font-size:13px;line-height:1.45;text-decoration:none;margin:1px 0;border-left:2px solid transparent}
+.sb-toc a:hover{background:rgba(255,255,255,.06);color:#fff}
+.sb-toc a.active{background:linear-gradient(90deg,rgba(249,115,22,.24),rgba(249,115,22,.06));color:#fff;border-left-color:#fb923c;font-weight:600}
+.sb-toc a .n{font-size:10px;color:#7387a3;font-family:var(--mono);min-width:20px}
+.sb-toc a.active .n{color:#fdba74}
+.sb-foot{padding:13px 18px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#7387a3;line-height:1.6}
+.sb-foot b{color:#fbbf73}
+.sb-toggle{display:none;position:fixed;left:14px;top:14px;z-index:120;background:var(--navy);color:#fff;border:0;border-radius:10px;width:42px;height:42px;box-shadow:var(--shadow);cursor:pointer}
+/* Main */
+.main{margin-left:292px;flex:1;min-width:0;padding:30px 42px 80px}
+.wrap{max-width:1080px;margin:0 auto}
+.cover{background:linear-gradient(125deg,#0b1526 0%,#11233d 55%,#1b3354 100%);border-radius:24px;padding:46px 48px 42px;color:#fff;position:relative;overflow:hidden;box-shadow:0 18px 50px rgba(11,21,38,.22);margin-bottom:26px}
+.cover::before{content:"";position:absolute;right:-110px;top:-120px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.38),transparent 68%)}
+.cover::after{content:"";position:absolute;left:35%;bottom:-170px;width:420px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.2),transparent 70%)}
+.cover>*{position:relative;z-index:1}
+.cover .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:2px;color:#fdba74;font-weight:700;background:rgba(249,115,22,.14);border:1px solid rgba(251,146,60,.3);padding:5px 12px;border-radius:99px}
+.cover h1{font-size:38px;line-height:1.28;margin:18px 0 12px;letter-spacing:.5px}
+.cover h1 em{font-style:normal;color:#fb923c}
+.cover p.lead{font-size:15.5px;color:#c7d4e6;max-width:760px;margin:0 0 24px;line-height:1.85}
+.cover-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.cover-meta span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:9px;font-size:12.5px;color:#dbe5f3}
+.cover-meta b{color:#fff}
+.cover-note{margin-top:22px;padding:13px 16px;background:rgba(255,255,255,.07);border-left:3px solid #fb923c;border-radius:0 10px 10px 0;color:#dbe5f3;font-size:13px;line-height:1.75}
+/* quick grid */
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 28px}
+.quick-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:0 2px 10px rgba(11,21,38,.03);transition:.18s}
+.quick-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#fed7aa;text-decoration:none}
+.quick-card .ico{width:34px;height:34px;border-radius:10px;background:var(--orange-soft);color:var(--orange-2);display:grid;place-items:center;font-size:17px;margin-bottom:9px}
+.quick-card b{display:block;color:var(--ink);font-size:14px}
+.quick-card span{display:block;color:var(--muted);font-size:12px;line-height:1.6;margin-top:3px}
+/* sections */
+section.doc{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 30px 30px;margin:20px 0;box-shadow:0 3px 14px rgba(11,21,38,.035)}
+section.doc>h2{font-size:23px;margin:0 0 6px;line-height:1.4;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+section.doc>h2 .step{font-size:11px;letter-spacing:1.4px;background:var(--orange-soft);color:var(--orange-2);padding:3px 9px;border-radius:99px;font-weight:700}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+h3{font-size:16.5px;margin:26px 0 10px;padding-left:11px;border-left:3px solid var(--orange);line-height:1.45}
+h4{font-size:14.5px;margin:18px 0 8px;color:#1f3555}
+p{margin:8px 0}
+ul,ol{margin:8px 0 12px;padding-left:22px}
+li{margin:5px 0}
+code{font-family:var(--mono);font-size:12.6px;background:#f0f3f8;color:#b45309;padding:1.5px 6px;border-radius:5px;border:1px solid #e3e8f0}
+kbd{font-family:var(--mono);font-size:12px;background:#fff;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:5px;padding:0 5px}
+.table-wrap{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px;background:#fff}
+th{background:#f6f8fc;color:#3c4e66;text-align:left;padding:10px 12px;font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #eef2f7;vertical-align:top;line-height:1.65}
+tr:last-child td{border-bottom:0}
+td b{color:#14263f}
+tr:hover td{background:#fbfcfe}
+.tag{display:inline-block;font-size:11px;padding:1.5px 8px;border-radius:99px;font-weight:700;line-height:1.65;white-space:nowrap}
+.tag.req{background:#fff1ed;color:#c2410c;border:1px solid #fed7aa}
+.tag.opt{background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0}
+.tag.def{background:#eef4ff;color:#1d4ed8;border:1px solid #dbeafe}
+.tag.super{background:#172033;color:#f6c76b;border:1px solid #423a27}
+.tag.admin{background:#eaf3ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.tag.emp{background:#fff3e8;color:#c2410c;border:1px solid #fed7aa}
+.callout{border-radius:12px;padding:13px 16px;margin:13px 0;border:1px solid var(--line);background:#f8fafc;font-size:13.2px;line-height:1.75}
+.callout b{color:#14263f}
+.callout.info{background:#eff8ff;border-color:#bfdbfe;color:#1e3a5f}
+.callout.warn{background:#fff8eb;border-color:#fde3b0;color:#7c3a06}
+.callout.danger{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}
+.callout.tip{background:#ecfdf5;border-color:#bbf7d0;color:#14532d}
+.callout .ci{font-weight:700;margin-right:5px}
+/* figures */
+figure.shot,figure.gif{margin:16px 0 20px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f8fafc}
+figure.gif{border-color:#fed7aa;background:#fffaf5;box-shadow:0 8px 24px rgba(234,88,12,.07)}
+figure .fig-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:#f8fafc;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+figure.gif .fig-head{background:linear-gradient(90deg,#fff7ed,#fffbf7);border-bottom-color:#ffedd5;color:#9a4a0c}
+.fig-badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#c2410c}
+.fig-badge i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,.2);font-style:normal}
+.fig-zoom{font-size:11.5px;color:#7c8da3;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in;background:#fff}
+figure.mobile-shot{max-width:390px;margin-left:auto;margin-right:auto}
+figcaption{padding:11px 16px 13px;font-size:12.5px;color:#556579;line-height:1.7;border-top:1px solid var(--line);background:#fff}
+figure.gif figcaption{border-top-color:#ffedd5}
+figcaption b{color:#24364d}
+/* badges showcase */
+.badge-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0 18px}
+.badge-item{border:1px solid var(--line);border-radius:14px;padding:12px;background:#f8fafc;text-align:center}
+.badge-item img{width:100%;max-width:260px;border-radius:10px;cursor:zoom-in;box-shadow:0 6px 18px rgba(11,21,38,.12)}
+.badge-item b{display:block;margin-top:9px;font-size:13px}
+.badge-item span{display:block;font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:2px}
+/* photo steps */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 16px;font-size:12.5px}
+.flow span{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;padding:6px 11px;color:#334155;line-height:1.45}
+.flow span b{color:#c2410c;margin-right:4px}
+.flow i{color:#94a3b8;font-style:normal}
+/* KPI chips */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
+.chips span{font-size:12px;background:#f6f8fc;border:1px solid var(--line);border-radius:8px;padding:4px 10px;color:#3f5168}
+.chips b{color:#14263f}
+/* FAQ */
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:9px 0}
+details summary{cursor:pointer;font-weight:700;color:#1c2f49;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"＋";color:var(--orange);font-weight:800}
+details[open] summary::after{content:"－"}
+details .body{padding-top:9px;color:#4b5d74;font-size:13.3px;line-height:1.8;border-top:1px dashed var(--line);margin-top:9px}
+/* footer */
+.doc-foot{text-align:center;color:#8595aa;font-size:12px;padding:26px 10px 0;line-height:1.8}
+.top-btn{position:fixed;right:24px;bottom:26px;width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;border:0;box-shadow:0 8px 22px rgba(11,21,38,.28);cursor:pointer;font-size:18px;display:none;z-index:90}
+.top-btn:hover{background:#1b2f4d}
+.overlay{position:fixed;inset:0;background:rgba(5,10,20,.9);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.overlay.show{display:flex}
+.overlay img{max-width:96vw;max-height:94vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#fff}
+.overlay .close{position:absolute;right:22px;top:16px;color:#fff;font-size:30px;background:rgba(255,255,255,.12);border:0;border-radius:50%;width:42px;height:42px;cursor:pointer}
+.overlay .cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#dbe5f3;font-size:13px;padding:0 30px}
+@media (max-width:980px){
+  .sidebar{transform:translateX(-100%);transition:.25s;box-shadow:20px 0 50px rgba(0,0,0,.25)}
+  .sidebar.open{transform:none}
+  .sb-toggle{display:block}
+  .main{margin-left:0;padding:68px 18px 60px}
+  .cover{padding:30px 24px}
+  .cover h1{font-size:28px}
+  section.doc{padding:20px 18px}
+  .badge-row{grid-template-columns:1fr}
+}
+@media print{
+  .sidebar,.sb-toggle,.top-btn,#progress,.overlay,.fig-zoom{display:none!important}
+  .main{margin:0;padding:0}
+  body{background:#fff;font-size:11.5px}
+  section.doc{break-inside:avoid-page;box-shadow:none;border-color:#d7dce5;padding:16px 18px}
+  .cover{box-shadow:none}
+  figure{break-inside:avoid}
+}</style>
+</head>
+<body>
+<div id="progress"></div>
+<button class="sb-toggle" id="sbToggle" aria-label="打开目录">☰</button>
+
+<div class="layout">
+  <!-- ==================== 左侧目录 ==================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">泽</div>
+      <div><b>泽云工作台</b><span>CNC MES · 操作说明</span></div>
+    </div>
+    <div class="sb-search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="tocSearch" placeholder="搜索章节，如 排产 / 工牌 / 清空…">
+    </div>
+    <nav class="sb-toc" id="toc">
+      <div class="sb-group">开始使用</div>
+      <a href="#cover"><span class="n">00</span>封面与阅读指南</a>
+      <a href="#quick-start"><span class="n">01</span>快速上手：从安装到出货</a>
+      <a href="#account"><span class="n">02</span>账号体系与登录</a>
+      <div class="sb-group">核心业务</div>
+      <a href="#dashboard"><span class="n">03</span>数据驾驶舱</a>
+      <a href="#schedule"><span class="n">04</span>智能排产 / 手动排产</a>
+      <a href="#orders"><span class="n">05</span>订单管理 / 作废删除</a>
+      <a href="#machines"><span class="n">06</span>设备管理与产能</a>
+      <a href="#employees"><span class="n">07</span>员工与 3D 工牌</a>
+      <a href="#quality"><span class="n">08</span>质量与异常</a>
+      <a href="#shipping"><span class="n">09</span>发货管理</a>
+      <a href="#employee-mobile"><span class="n">10</span>员工移动端工作台</a>
+      <div class="sb-group">系统配置</div>
+      <a href="#admin-settings"><span class="n">11</span>管理员与设置</a>
+      <a href="#system-settings"><span class="n">12</span>系统设置 / 清空数据</a>
+      <a href="#global"><span class="n">13</span>消息提醒与个人菜单</a>
+      <div class="sb-group">附录</div>
+      <a href="#appendix"><span class="n">14</span>字段默认值与速查表</a>
+      <a href="#faq"><span class="n">15</span>常见问题与离线运维</a>
+    </nav>
+    <div class="sb-foot">作者：<b>曾扬</b><br>适用版本：泽云工作台 · 离线账号登录版 v2</div>
+  </aside>
+
+  <!-- ==================== 主内容 ==================== -->
+  <main class="main">
+    <div class="wrap">
+
+      <!-- ============ 封面 ============ -->
+      <section class="cover" id="cover">
+        <span class="eyebrow">● 操作说明手册 · 完全离线版</span>
+        <h1>泽云工作台<br><em>CNC 生产管理系统</em> 详细操作说明</h1>
+        <p class="lead">这是一份覆盖系统<strong>每一处可设置项</strong>的完整使用手册。从账号安全交接、设备产能、员工工牌、订单工艺路线，到智能排产、手动排产、扫码报工、质量异常、分批发货与数据清空，每个字段、每个按钮、每个确认步骤都逐一说明，并配有<strong>带鼠标点击效果的 GIF 操作动图</strong>。</p>
+        <div class="cover-meta">
+          <span>系统名称：<b>泽云工作台</b></span>
+          <span>作者：<b>曾扬</b></span>
+          <span>部署方式：<b>本地离线 / 局域网</b></span>
+          <span>数据存储：<b>本机 SQLite</b></span>
+          <span>动图：<b>13 段真实界面录制</b></span>
+        </div>
+        <div class="cover-note">💡 阅读方式：页面左侧是固定目录，可输入关键词筛选章节；正文中的 <strong>GIF 动图会自动循环播放</strong>，橙色圆点和扩散波纹表示鼠标点击位置；点击任意图片可放大查看。本手册完全离线，不需要联网，保存到离线版文件夹内即可随时打开。</div>
+      </section>
+
+      <!-- ============ 01 快速上手 ============ -->
+      <section class="doc" id="quick-start">
+        <h2><span class="step">01</span>快速上手：从安装到出货一条龙</h2>
+        <p class="sub">刚接触系统时，按下面 8 步顺序操作一遍，就能理解整个生产闭环。不熟悉系统的话，建议先用「演示账号」练习——演示账号永远带默认演示数据，不会弄乱正式数据。</p>
+
+        <div class="quick-grid">
+          <a class="quick-card" href="#account"><div class="ico">①</div><b>登录并交接超级管理员</b><span>初始 admin 登录 → 新建自己的超管 → 删除初始账号</span></a>
+          <a class="quick-card" href="#machines"><div class="ico">②</div><b>录入设备与产能</b><span>11 种设备类型、每日工时、小时费率与保养状态</span></a>
+          <a class="quick-card" href="#employees"><div class="ico">③</div><b>添加员工与 3D 工牌</b><span>自动生成工号、账号、初始密码与免密二维码</span></a>
+          <a class="quick-card" href="#orders"><div class="ico">④</div><b>新建订单与工艺路线</b><span>客户、产品、交期、优先级，多道工序逐行配置</span></a>
+        </div>
+        <div class="quick-grid">
+          <a class="quick-card" href="#schedule"><div class="ico">⑤</div><b>智能排产或手动排产</b><span>一键自动分配，也可指定人员 / 机台 / 工序 / 时间</span></a>
+          <a class="quick-card" href="#employee-mobile"><div class="ico">⑥</div><b>员工扫码开工与报工</b><span>手机端查看机台任务，开始 / 暂停 / 报工 / 上报异常</span></a>
+          <a class="quick-card" href="#quality"><div class="ico">⑦</div><b>异常处理与质量分析</b><span>登记异常 → 跟进 → 关闭，查看不良原因与合格率</span></a>
+          <a class="quick-card" href="#shipping"><div class="ico">⑧</div><b>发货出库并归档</b><span>全部工序完工自动进入待发货，支持分批发货</span></a>
+        </div>
+
+        <div class="flow">
+          <span><b>1</b>接单建单</span><i>→</i><span><b>2</b>工艺路线</span><i>→</i><span><b>3</b>智能 / 手动排产</span><i>→</i><span><b>4</b>员工开工</span><i>→</i><span><b>5</b>工序报工 / 质检</span><i>→</i><span><b>6</b>全部完工入库</span><i>→</i><span><b>7</b>创建发货单</span><i>→</i><span><b>8</b>已发货归档</span>
+        </div>
+
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>整体界面预览</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/10-dashboard.jpg" alt="数据驾驶舱界面" loading="lazy">
+          <figcaption><b>数据驾驶舱：</b>登录后的默认首页，展示在制订单、设备实时稼动率、今日报工、交付健康度与一次交检合格率，以及未来 7 天产能负荷预测和设备状态分布。</figcaption>
+        </figure>
+
+        <div class="callout info"><span class="ci">ℹ️</span><b>演示账号与正式账号已完全隔离：</b>登录页「演示账号」是独立入口，永远使用一套默认演示数据；正式「账号登录」用于你自己的企业数据。即使删除初始 admin、清空全部正式数据，演示账号仍可正常使用，适合给新员工培训或不熟悉系统的人练习。</div>
+
+        <h3>首次使用前的 3 件事</h3>
+        <ol>
+          <li><strong>用演示账号熟悉一遍：</strong>登录页点击「演示账号」→「进入演示管理员工作台」，打开各个页面看看各项功能，所有操作不会影响正式数据。</li>
+          <li><strong>完成超级管理员安全交接：</strong>用初始 <code>admin / Admin@123</code> 登录后，到「管理员与设置 → 添加管理员」创建一个属于自己的超级管理员账号，退出并用新账号登录，再删除初始 <code>admin</code>。</li>
+          <li><strong>清空默认演示订单，从零建自己的单：</strong>到「系统设置 → 清空初始数据」，输入确认文字 <code>清空数据</code> 和当前管理员密码，按需勾选是否同时清空默认设备与员工账号；保留的管理员、公司信息和排产参数不受影响。</li>
+        </ol>
+      </section>
+
+      <!-- ============ 02 账号体系与登录 ============ -->
+      <section class="doc" id="account">
+        <h2><span class="step">02</span>账号体系与登录</h2>
+        <p class="sub">系统有三类登录身份：超级管理员 / 管理员、员工、以及独立的演示账号。登录页共有三个页签：「账号登录」「演示账号」「扫码登录」，右侧还有系统登录二维码。</p>
+
+        <h3>2.1 登录页三个页签逐项说明</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>页签 / 区域</th><th>字段与按钮</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="5"><b>账号登录</b><br><span class="tag def">正式账号</span></td><td><b>登录账号</b> <span class="tag req">必填</span></td><td>管理员可输入登录账号（如 <code>admin</code> 或新建管理员的账号）；员工可输入系统生成的工号 / 登录账号（如 <code>CNC1001</code>）。</td></tr>
+            <tr><td><b>登录密码</b> <span class="tag req">必填</span></td><td>管理员初始密码通常为 <code>Admin@123</code> 或创建时显示的 <code>Adm@xxxx</code>；员工初始密码为 <code>Cnc@xxxx</code>（每位员工不同，印在工牌正面）。</td></tr>
+            <tr><td><b>记住账号</b></td><td>勾选后浏览器会记住上次登录的账号名，下次只需输入密码（公共电脑不建议勾选）。</td></tr>
+            <tr><td><b>忘记密码</b></td><td>提示联系超级管理员重置密码；员工可请管理员在员工列表点击「重置密码」。</td></tr>
+            <tr><td><b>进入工作台</b></td><td>提交登录。管理员进入后台管理端，员工进入移动端工作台（电脑浏览器打开时同样显示员工工作台）。</td></tr>
+            <tr><td rowspan="2"><b>演示账号</b><br><span class="tag emp">独立演示数据</span></td><td><b>进入演示管理员工作台</b></td><td>使用演示管理员 <code>admin / Admin@123</code>，登录后顶部有橙色「演示模式 · 独立演示数据」提示条，所有新建、排产、报工、清空操作都不会影响正式数据。</td></tr>
+            <tr><td><b>演示员工端</b>（张伟 CNC1001、李强 CNC1002、王芳 CNC1003、赵磊 CNC1004）</td><td>密码分别为 <code>Cnc@1001</code> ~ <code>Cnc@1004</code>，用于体验员工扫码后的移动工作台和报工流程。</td></tr>
+            <tr><td rowspan="3"><b>扫码登录</b></td><td><b>开启摄像头扫码</b></td><td>使用电脑或手机摄像头识别员工工牌 / 管理员工牌上的二维码。建议使用 Edge 或 Chrome 浏览器并允许摄像头权限；若提示不支持摄像头，可直接用「粘贴链接 / 凭证」或直接输入账号密码。</td></tr>
+            <tr><td><b>粘贴工牌链接 / 凭证 + 验证并登录</b></td><td>把工牌二维码解析出来的链接粘贴到输入框后点击验证。员工工牌二维码是免密直达工作台的凭证；管理员工牌二维码会跳到登录页并自动填入账号，仍需要输入密码。</td></tr>
+            <tr><td><b>演示快速体验</b></td><td>无需输入，直接进入演示模式，适合新用户快速浏览。</td></tr>
+            <tr><td><b>右侧登录二维码</b></td><td><b>手机扫码直达登录界面</b>（含「下载二维码」「复制链接」）</td><td>二维码内容是本机局域网地址的手机登录页（如 <code>http://192.168.x.x:端口/#/login</code>）。手机与电脑连接同一个 Wi-Fi / 局域网后扫码即可打开登录界面。此二维码用于打开登录页，不是某个员工的身份凭证；员工身份二维码在各员工工牌上。</td></tr>
+          </tbody>
+        </table></div>
+
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>登录页 · 账号登录</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/01-login-account.jpg" alt="登录页账号登录" loading="lazy">
+          <figcaption>账号登录页签：管理员和员工共用入口；右侧展示「手机扫码直达登录界面」二维码、下载二维码与复制链接。</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>登录页 · 演示账号</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/02-login-demo.jpg" alt="登录页演示账号" loading="lazy">
+          <figcaption>演示账号是独立页签：演示数据与正式数据完全隔离，永远带默认订单、设备、员工，即使正式数据被清空也不受影响。</figcaption>
+        </figure>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/01-login-demo.gif" alt="演示账号登录操作动图" loading="lazy">
+          <figcaption><b>演示账号登录：</b>点击「演示账号」页签 → 点击「进入演示管理员工作台」→ 进入带橙色演示横幅的数据驾驶舱。整个演示过程不会写入正式数据。</figcaption>
+        </figure>
+
+        <h3>2.2 管理员角色与权限区别</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>角色</th><th>可做操作</th><th>工牌样式</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag super">超级管理员</span></td><td>拥有全部权限：新增 / 停用 / 重置密码 / 删除管理员；清空初始数据；配置公司信息与排产参数；查看操作日志；所有生产业务操作。</td><td>黑金配色 + 金徽，最高管理层专属，与普通管理员及员工明显区分。</td></tr>
+            <tr><td><span class="tag admin">生产管理员 / 生产主管 / 计划员 / 质检主管</span></td><td>可进入后台处理订单、排产、设备、员工、质量、发货等日常生产业务；不能新增 / 停用 / 删除管理员，不能清空初始数据（相关按钮会禁用或提示仅超级管理员可操作）。</td><td>蓝色 + 蓝徽，管理层专属。</td></tr>
+            <tr><td><span class="tag emp">员工</span></td><td>只能进入员工移动端工作台，查看分配给自己的机台与任务，开工、暂停、报工、上报异常、修改自己的密码。</td><td>橙色「员工通行证」，正面含照片、入职时间、账号、初始密码与免密二维码。</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>2.3 超级管理员交接（新增超管 → 删除初始 admin）</h3>
+        <div class="callout warn"><span class="ci">⚠️</span>系统始终至少保留<strong>一名在职超级管理员</strong>，且<strong>不能删除当前登录的账号</strong>。所以顺序必须是：先新增一个新的超级管理员 → 退出登录 → 用新超管登录 → 再删除初始 <code>admin</code>。</div>
+        <ol>
+          <li>用初始账号 <code>admin / Admin@123</code> 登录，点击左侧「<strong>管理员与设置</strong>」。</li>
+          <li>在「管理员账号」卡片右上角点击「<strong>添加管理员</strong>」。</li>
+          <li>填写管理员姓名、登录账号（至少 3 个字符）；角色选择「<strong>超级管理员</strong>」；初始密码可留空，系统自动生成 <code>Adm@xxxx</code> 并显示在凭证弹窗中。</li>
+          <li>点击「<strong>创建管理员</strong>」，弹窗会显示登录账号、初始密码、角色，请先记录下来。</li>
+          <li>点击右上角账号菜单「退出登录」，用新超管账号登录。</li>
+          <li>重新进入「管理员与设置」，在原来的 <code>admin</code> 行点击「<strong>删除</strong>」并确认。删除后，初始账号就失效了。</li>
+        </ol>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/03-admin-add.gif" alt="添加管理员操作动图" loading="lazy">
+          <figcaption><b>添加管理员：</b>在「管理员与设置」点击「添加管理员」→ 填写姓名、登录账号，角色选择「超级管理员」→ 点击「创建管理员」→ 弹出账号与初始密码凭证弹窗。</figcaption>
+        </figure>
+
+        <h3>2.4 修改登录密码</h3>
+        <p>管理员和员工登录后，都可以点击右上角头像 / 账号名打开账号菜单 →「<strong>修改登录密码</strong>」，输入原密码、新密码（至少 6 位）、确认新密码后保存即生效。忘记密码时由超级管理员在管理员列表或员工列表点击「重置密码」。</p>
+      </section>
+
+      <!-- ============ 03 数据驾驶舱 ============ -->
+      <section class="doc" id="dashboard">
+        <h2><span class="step">03</span>数据驾驶舱（管理员首页）</h2>
+        <p class="sub">管理员登录后进入的默认首页，把订单、设备、产能、质量、交付风险集中成可视化报表，方便管理者一眼看到工厂实时态势。</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>区域</th><th>显示内容</th><th>怎么用 / 怎么跳转</th></tr></thead>
+          <tbody>
+            <tr><td><b>顶部问候与快捷排产</b></td><td>当前登录人姓名、公司名称、当天日期；右侧「智能排产 · N 单待排」按钮。</td><td>点击可直接跳转到智能排产页处理待排订单。</td></tr>
+            <tr><td><b>风险提醒条</b></td><td>存在交付风险的订单数量与订单号、交期、未排产原因。</td><td>点击「进入智能排产」快速处理。</td></tr>
+            <tr><td><b>五项核心指标</b></td><td>在制订单（已排产 / 生产中金额）、设备实时稼动率、今日报工合格数、交付健康度、一次交检合格率。</td><td>反映订单负荷、设备运行、今日产出、交付风险与质量水平。</td></tr>
+            <tr><td><b>产能负荷预测（未来 7 天）</b></td><td>按设备类型堆叠的每日计划占用工时柱状图，虚线为当日可用产能上限；顶部显示平均产能负荷。</td><td>用于判断未来 7 天是否超负荷，是否需要加班或外协。</td></tr>
+            <tr><td><b>设备实时状态</b></td><td>设备总数环形图，以及运行 / 待机 / 保养 / 维修台数与占比。</td><td>点击「设备管理 →」跳转设备列表。</td></tr>
+            <tr><td><b>其他图表与列表</b></td><td>订单进度、待处理异常、近期排产与报工动态等可视化区块。</td><td>按页面提示点击对应按钮进入详情。</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout tip"><span class="ci">✅</span><b>建议：</b>管理者每天早会前先看「交付健康度」和「未来 7 天产能负荷预测」；若交付健康度下降或某天产能柱接近虚线，尽早调整排产或安排人员加班。</div>
+      </section>
+
+      <!-- ============ 04 智能排产 ============ -->
+      <section class="doc" id="schedule">
+        <h2><span class="step">04</span>智能排产与手动排产</h2>
+        <p class="sub">智能排产页是生产计划的核心：左侧把待排订单和产能按工序安排到具体设备、具体员工和具体时段，并生成设备甘特图。支持「一键智能排产」自动排程和「手动排产」自定义排程两种方式。</p>
+
+        <h3>4.1 页面看板说明</h3>
+        <ul>
+          <li><strong>顶部排产引擎卡片：</strong>显示待排订单数、可用设备（排除保养 / 维修）、未来 7 天平均负荷、待排预估工时；右侧有「<strong>一键智能排产（N 单）</strong>」和「<strong>手动排产</strong>」两个按钮。</li>
+          <li><strong>排产参数提示：</strong>例如「新排程将从 12-30 08:00 开始 · 效率系数 90%」，取自「管理员与设置」中的每日排产起始小时和排产效率系数。</li>
+          <li><strong>待排订单列表：</strong>列出所有状态为「待排产」的订单，可查看客户、产品、数量、交期、优先级与工序数。</li>
+          <li><strong>设备排程甘特图：</strong>横轴是日期（未来 10 天），纵轴是每台设备。彩色时间块表示某张订单的某道工序某个并行批次占用某台设备的时间段，红色虚线表示当前时间。同一道工序拆到多台设备并行加工时，甘特图上会同时出现多个时间块；点击任意排程块打开该批次的「排程详情」。</li>
+          <li><strong>排产引擎规则卡片：</strong>列出当前排产遵循的新规则：交期 + 优先级排序、有限产能与首件流转、人机资质与一人多机、同型号多机并行与整单原子性。点击「刷新」可重新加载看板。</li>
+        </ul>
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>智能排产看板</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/07-schedule.jpg" alt="智能排产看板" loading="lazy">
+          <figcaption>智能排产看板：支持「一键智能排产」自动排程和「手动排产」指定人员、机台、工序、数量与起止时间。</figcaption>
+        </figure>
+
+        <h3>4.2 一键智能排产</h3>
+        <ol>
+          <li>进入「智能排产」，点击顶部橙色按钮「<strong>一键智能排产（N 单）</strong>」。</li>
+          <li>系统按订单交期、优先级、工艺路线顺序、设备可用工时、设备状态、员工授权机台自动排程：同一道工序的待排数量会自动拆分到多台同型号可用设备并行加工（形成多个「并行批次」）；每道工序按「单次装夹 + 第 1 件工时」计算首件完工时间，<strong>首件完工即流转</strong>——下道工序只需等上道最早的首件完工，有空闲的同类型设备就立即开排，不再等上道整批结束；同一员工可同时被安排操作多台设备。</li>
+          <li>排产完成后弹出「<strong>排产结果</strong>」弹窗：显示已排订单数、排入工序数、延期风险订单数、未能排产订单数，以及每张订单的工序、并行批次（并行 1/2、并行 2/2…）、设备、操作员、本批次数量与起止时间。弹窗底部还会汇总本次共生成的排产批次数量。</li>
+          <li>点击「<strong>查看最新排程</strong>」关闭弹窗并刷新甘特图；同型号两台设备会同时在甘特图上出现时间块。</li>
+        </ol>
+        <div class="callout info"><span class="ci">ℹ️</span><b>自动排产约束说明：</b>保养 / 维修中的设备不参与排产；员工只排到其已授权操作的机台，但<strong>同一员工可同时在多台设备上执行任务</strong>，不再限制人员时段冲突；同一台设备的时段不能重叠。同一道工序支持同型号多机并行拆分数量；同一订单的工序按「首件完工即流转」衔接，后道工序开始时间不早于上道最早的首件完工时间。遇到交期很紧的订单可能在弹窗里提示「延期风险」，需要手动调整或安排加班。<br><b>首件完工判定：</b>单次装夹时间 + 单件工时 × 1 ÷ 效率系数（按 15 分钟取整）；例如单次装夹 20 分、单件 2 分、效率 90%，首件约 30 分钟完工，下道工序即可在首件完工时刻开排。</div>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/08-auto-schedule.gif" alt="一键智能排产操作动图" loading="lazy">
+          <figcaption><b>一键智能排产：</b>在智能排产页点击「一键智能排产」→ 查看排产结果弹窗 → 点击「查看最新排程」回到甘特图查看更新后的任务时间块。</figcaption>
+        </figure>
+
+        <h3>4.3 手动排产（自定义指定人员 / 机台 / 工序 / 时间，支持多机并行）</h3>
+        <p>点击顶部「<strong>手动排产</strong>」按钮打开表单。手动排产不受自动排产优先规则限制，适合插单、返工、指定老师傅操作某台机、调整某道工序的具体开工时间，或把同一道工序拆到多台同型号设备上并行加工。</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>字段</th><th>填写说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>订单 / 产品</b> <span class="tag req">必选</span></td><td>下拉列出「待排产 / 已排产 / 生产中」的订单及产品名称、客户、数量、状态。选择后下方自动带出该订单的工序列表。</td></tr>
+            <tr><td><b>加工工序</b> <span class="tag req">必选</span></td><td>选择这张订单要排的某一道工序；下拉会显示工序序号、工序名称、所需设备类型、已排数量 / 订单数量、剩余可排数量与已有批次数。打开弹窗时默认选中第一道还有剩余数量的工序；若某道工序已排满，弹窗会提示并禁用保存按钮。</td></tr>
+            <tr><td><b>操作设备</b> <span class="tag req">必选</span></td><td>列出所有设备；与当前工序所需设备类型匹配的会标 <b>★</b>。同一工序再次打开手动排产时，默认优先选择另一台未被该工序使用、同型号且空闲的设备，方便直接做多机并行。状态为保养 / 维修的设备不可选。</td></tr>
+            <tr><td><b>操作员</b> <span class="tag req">必选</span></td><td>列出在职员工；已授权该机台或具备对应技能标签的员工标 <b>★</b>。也可以手动指定其他在职员工；<strong>同一员工可同时被安排到多台设备</strong>，系统只校验设备时间冲突，不再拦截操作员时段重叠。</td></tr>
+            <tr><td><b>本批次计划数量（件）</b> <span class="tag req">必填</span></td><td>默认带出该工序「订单数量 − 已排数量」的剩余数量，可手动调小（例如先排 15 件）。同一道工序每次保存都会<strong>新增一个并行批次</strong>，不会覆盖已有排程；所有批次的计划数量合计不能超过订单数量。</td></tr>
+            <tr><td><b>计划开始时间</b> <span class="tag req">必填</span></td><td>日期时间选择器，默认是下一个工作日的排产起始小时。系统只校验同一台设备在该时段是否已有冲突排程；首尾相接不冲突。</td></tr>
+            <tr><td><b>计划结束时间</b> <span class="tag opt">选填</span></td><td>留空则系统按「单次装夹时间 + 单件工时 × 本批次计划数量 ÷ 效率系数」自动推算，并按设备每日可用工时跨班 / 跨天顺延；也可以手动指定结束时间。</td></tr>
+            <tr><td><b>排产备注</b> <span class="tag opt">选填</span></td><td>给员工和计划员看的说明，如「首件确认」「优先安排」「注意夹具」。</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout warn"><span class="ci">⚠️</span><b>多批次与改排提示：</b>表单下方会显示当前工序的单件工时、单次装夹时间、本批次估算时长，以及「该工序已有 N 个并行批次，累计已排 X/Y 件，还可排 Z 件」提示。保存后会作为第 N+1 个并行批次新增，不覆盖已有排程；如某个批次需要调整，请先在订单详情或甘特图排程详情中移除该未开始批次，再重新新增。已开始加工或已报工的批次不可移除，只能继续报工或由管理员按实际处理。</div>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/09-manual-schedule.gif" alt="手动排产操作动图" loading="lazy">
+          <figcaption><b>手动排产：</b>点击「手动排产」→ 默认选中待排产订单的首道待排工序、空闲同型号设备和张伟，带出剩余数量 → 填写排产备注 → 点击「保存手动排产」→ 页面提示成功并刷新甘特图。再次打开同一工序可继续排到另一台同型号设备，形成多机并行批次。</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>手动排产弹窗</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/07b-manual-schedule.jpg" alt="手动排产弹窗" loading="lazy">
+          <figcaption>手动排产弹窗：可自由指定订单、工序、操作设备、操作员、计划数量、计划起止时间和备注；右侧提示当前工序的单件工时与估算时长。</figcaption>
+        </figure>
+
+        <h3>4.4 甘特图排程详情与移除排程批次</h3>
+        <p>在甘特图上点击任意任务块，会打开该批次的「排程详情」弹窗，显示：</p>
+        <ul>
+          <li>订单号、产品名称、工序名称、工序序号（第几道 / 共几道）、本批次计划数量、状态（待开始 / 进行中 / 已完成）；</li>
+          <li>操作设备（编号与名称）、操作员（姓名与工号）、计划起止时间、计划占用时长；</li>
+          <li>订单优先级与交期、本批次加工进度（已加工 / 计划数量）；</li>
+          <li>提示说明：同一工序可能存在多个并行批次，本批次只代表其中一台设备的任务；该工序完成首件后下道工序即可流转；</li>
+          <li>按钮「<strong>查看订单详情</strong>」：跳转到订单详情抽屉，订单详情中会按工序汇总显示「同型号 N 机并行」「并行批次 1/N … N/N」「已排 X/Y 件」及各批次完成进度；</li>
+          <li>按钮「<strong>移除排程</strong>」：仅当该批次状态为待开始且实际报工数量为 0 时显示；移除后只释放该批次占用的设备与操作员任务，若该工序还未排满，订单回到「待排产」，可以继续补排。</li>
+        </ul>
+      </section>
+
+      <!-- ============ 05 订单管理 ============ -->
+      <section class="doc" id="orders">
+        <h2><span class="step">05</span>订单管理（从接单到发货全流程）</h2>
+        <p class="sub">订单管理是接单入口，也是订单全生命周期的总览：待排产 → 已排产 → 生产中 → 待发货 → 已发货。每张订单都关联工艺路线、排程、报工、异常与发货记录。</p>
+
+        <h3>5.1 列表、筛选与搜索</h3>
+        <ul>
+          <li>顶部四个统计卡片：全部订单、待排产订单、生产中订单、存在交付风险（未完成且交期临近或已超期）。</li>
+          <li>状态筛选页签：<strong>全部 / 待排产 / 已排产 / 生产中 / 待发货 / 已发货</strong>，点击即可按状态筛选。</li>
+          <li>右侧搜索框：支持搜索订单号、客户名称、产品名称等关键词。</li>
+          <li>列表每行显示：订单号与创建日期、客户 / 产品（及图号）、数量 / 金额、交期 / 优先级、生产进度条（已完成工序数）、状态标签（待排产 / 已排产 / 生产中 / 待发货 / 已发货，延期会标「有风险」）、操作按钮。</li>
+          <li>行内快捷操作：查看详情（眼睛图标）、<strong>排产</strong>（立即智能排产）、<strong>手动排产</strong>（仅待排产 / 已排产 / 生产中状态可见）。</li>
+        </ul>
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>新建订单弹窗</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/06-orders.jpg" alt="新建订单弹窗" loading="lazy">
+          <figcaption>新建订单：填写客户、产品、图号、数量、单价、交期、优先级和备注；在「工艺路线」中配置每道工序的名称、设备类型、单件工时和单次装夹时间。</figcaption>
+        </figure>
+
+        <h3>5.2 新建订单表单逐项说明</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>字段</th><th>默认值 / 选项</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>客户名称</b> <span class="tag req">必填</span></td><td>—</td><td>下单客户或内部项目名称，例如「华航精密」。</td></tr>
+            <tr><td><b>产品名称</b> <span class="tag req">必填</span></td><td>—</td><td>本次加工的产品名称，例如「伺服电机法兰盘」。</td></tr>
+            <tr><td><b>图号 / 料号</b> <span class="tag opt">选填</span></td><td>—</td><td>客户图纸编号或内部物料编号，便于跟单核对。</td></tr>
+            <tr><td><b>订单数量（件）</b> <span class="tag req">必填</span></td><td><span class="tag def">默认 100</span>，≥1 的整数</td><td>订单需要的成品总数量，后面所有工序按此数量生成计划。</td></tr>
+            <tr><td><b>销售单价（元 / 件）</b> <span class="tag opt">选填</span></td><td><span class="tag def">默认 0</span></td><td>填写后系统自动计算订单金额（数量 × 单价），显示在弹窗与订单详情中。</td></tr>
+            <tr><td><b>承诺交期</b> <span class="tag req">必填</span></td><td><span class="tag def">默认 今天 + 默认交期天数</span></td><td>例如默认交期天数 7 天则带出 7 天后的日期。交期影响排产优先级、交付风险判断与待发货排序。</td></tr>
+            <tr><td><b>订单优先级</b></td><td><span class="tag def">默认「中」</span>，可选 高 / 中 / 低</td><td>高优先级订单在智能排产中优先排序；也会在列表中用不同颜色标识。</td></tr>
+            <tr><td><b>订单备注 / 工艺要求</b> <span class="tag opt">选填</span></td><td>—</td><td>关键尺寸公差、表面处理、包装要求、交付特别约定等，会显示在订单详情中。</td></tr>
+            <tr><td><b>快速套用模板</b></td><td>可选以下 5 套路线，选后覆盖下方已有工序</td><td>① 立式加工标准路线（4 道）<br>② 轴类车削路线（4 道）<br>③ 板件精雕路线（5 道）<br>④ 铝型材 FSW 焊接路线（5 道）<br>⑤ 快速加工路线（2 道）</td></tr>
+            <tr><td><b>工序名称</b> <span class="tag req">必填</span></td><td>如 粗铣、精铣、钻孔攻丝、成品检验</td><td>每道工序的名称；可点击「添加工序」新增行，点击行末删除按钮删除该行。</td></tr>
+            <tr><td><b>设备类型</b> <span class="tag req">必选</span></td><td>11 种固定类型</td><td>立式加工中心、卧式加工中心、龙门精雕、FSW搅拌摩擦焊、铝材下料锯床、打磨机、液压整形机、数控车床、钻攻中心、磨床、质检。排产时只会匹配对应类型的设备。</td></tr>
+            <tr><td><b>单件（分）</b> <span class="tag req">必填</span></td><td>分钟 / 件，支持小数</td><td>每加工 1 件需要的标准工时；用于计算工序总工时与结束时间。</td></tr>
+            <tr><td><b>单次装夹（分）</b> <span class="tag req">必填</span></td><td>分钟 / 次</td><td>该工序开工前一次性装夹、找正与首件调试时间（原「换型时间」已取消并改为此参数）。每道工序只在开工前计一次，不按件重复计算。</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout info"><span class="ci">ℹ️</span><b>保存后：</b>新订单状态为「待排产」，可在订单列表、订单详情或智能排产页点击「一键智能排产」或「手动排产」。若订单已有排程但还没有任何报工记录，仍可点击「编辑订单」修改数量 / 工艺路线，保存后会清空原排程，需要重新排产。</div>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/07-order-create.gif" alt="新建订单操作动图" loading="lazy">
+          <figcaption><b>新建订单：</b>在订单管理点击「新建订单」→ 填写客户、产品、数量、单价 → 选择「快速加工路线」模板 → 点击「创建订单」→ 订单出现在列表顶部，状态为待排产。</figcaption>
+        </figure>
+
+        <h3>5.3 订单详情抽屉与状态按钮</h3>
+        <p>点击订单行或眼睛图标打开订单详情抽屉，显示：客户名称、产品名称、图号、订单数量、订单金额、承诺交期、排程完工时间、创建时间、进度、备注、工艺路线与每道工序排产进度、发货记录、订单动态（操作日志）。</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>订单状态</th><th>底部可见按钮</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>任意</td><td><b>关闭</b></td><td>关闭详情抽屉。</td></tr>
+            <tr><td>无任何工作记录</td><td><b>编辑订单</b></td><td>修改订单信息和工艺路线；保存会清空已有排程。</td></tr>
+            <tr><td>待排产 / 已排产 / 生产中</td><td><b>手动排产</b></td><td>打开手动排产表单，默认带入本订单。</td></tr>
+            <tr><td>待排产</td><td><b>立即智能排产</b></td><td>仅对当前订单执行智能排产。</td></tr>
+            <tr><td>已排产</td><td><b>重新排产</b></td><td>重新计算本订单排程。</td></tr>
+            <tr><td>待发货</td><td><b>创建发货单</b></td><td>打开发货弹窗，默认带入本订单与本单数量。</td></tr>
+            <tr><td>无工作且待排产</td><td><b>删除订单</b></td><td>普通删除，仅限未排产、无任何报工 / 发货 / 异常关联的订单。</td></tr>
+            <tr><td>其他情况（已有排程、报工或发货）</td><td><b>作废 · 强制删除</b></td><td>带管理员二次确认并写入操作日志的强制作废删除，详见 5.4。</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>5.4 订单作废 / 强制删除（带二次确认并写日志）</h3>
+        <p>已经排产、报工或部分发货的订单不能普通删除；如确实需要终止订单，使用「<strong>作废 · 强制删除</strong>」：</p>
+        <ol>
+          <li>在订单详情底部点击「<strong>作废 · 强制删除</strong>」。弹窗显示作废影响提示：将同时删除关联排程、报工记录与发货记录，且不可恢复。</li>
+          <li>填写 <b>作废原因</b>（选填，如「客户取消订单」「重复建单」）。</li>
+          <li>输入<b>完整订单号</b>（必须与订单号完全一致，例如 <code>SO-20261229-002</code>）。</li>
+          <li>输入<b>当前管理员登录密码</b>进行身份验证。</li>
+          <li>点击「<strong>确认作废并强制删除</strong>」，系统还会弹出最终确认框「确定作废并删除 / 再想想」，再次确认后才执行。</li>
+          <li>操作成功后写入系统操作日志（包含操作人、时间、订单号与作废原因），可在「管理员与设置 → 操作日志」查看。</li>
+        </ol>
+        <div class="callout danger"><span class="ci">⛔</span><b>注意：</b>作废强制删除不可恢复，关联的排程会被移除、报工数量与发货记录会被清理。若只是工艺或数量需要调整且还没有报工，优先使用「编辑订单」而不是作废；若只是暂时不出货，可保留为待发货。</div>
+      </section>
+
+      <!-- ============ 06 设备管理 ============ -->
+      <section class="doc" id="machines">
+        <h2><span class="step">06</span>设备管理与产能配置</h2>
+        <p class="sub">设备管理维护工厂的机台清单、设备类型、产能工时、费率、状态与保养日期。设备是产能计算与排产的基础，需要先把机台维护准确。</p>
+
+        <h3>6.1 设备列表卡片</h3>
+        <ul>
+          <li>顶部四个统计：设备总数、运行中、保养 / 维修中、平均 7 日负荷。</li>
+          <li>每张设备卡片显示：设备编号、状态标签（运行 / 待机 / 保养 / 维修）、设备名称、设备类型 · 品牌型号 · 所在工位、每日工时、小时费率、7 日负荷；当前加工或下一排程任务（订单号、工序、操作员、数量或开始时间）；下次保养日期；按钮「<strong>查看排程</strong>」；右上角编辑图标。</li>
+          <li>支持按状态筛选、搜索设备编号 / 名称 / 类型。</li>
+          <li>状态为「保养 / 维修」的设备不参与新排产，卡片会提示保养剩余天数或维修状态。</li>
+        </ul>
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>设备管理</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/04-machines.jpg" alt="设备管理页" loading="lazy">
+          <figcaption>设备管理：按卡片展示每台设备的产能工时、费率、7 日负荷、当前任务与保养计划，支持新增与编辑。</figcaption>
+        </figure>
+
+        <h3>6.2 新增 / 编辑设备表单逐项说明</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>字段</th><th>默认值 / 选项</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>设备编号</b> <span class="tag req">必填</span></td><td>如 M09 / M14</td><td>机台唯一编号，建议按 M01、M02 顺序编号；排产甘特图与员工任务卡都会显示此编号。</td></tr>
+            <tr><td><b>设备类型</b> <span class="tag req">必选</span></td><td>11 种固定类型</td><td>立式加工中心、卧式加工中心、龙门精雕、FSW搅拌摩擦焊、铝材下料锯床、打磨机、液压整形机、数控车床、钻攻中心、磨床、质检。订单工序选择设备类型后，排产只匹配同类型设备。</td></tr>
+            <tr><td><b>设备名称</b> <span class="tag req">必填</span></td><td>如「立式加工中心 VMC-850」</td><td>设备的完整名称。</td></tr>
+            <tr><td><b>品牌 / 型号</b> <span class="tag opt">选填</span></td><td>如「海天精工 VMC-850」</td><td>品牌与型号信息。</td></tr>
+            <tr><td><b>所在工位</b> <span class="tag opt">选填</span></td><td>如「A区-04」</td><td>厂内区域或工位位置，便于找到设备。</td></tr>
+            <tr><td><b>每日可用工时（小时）</b> <span class="tag req">必填</span></td><td><span class="tag def">默认 8</span></td><td>该设备每天可用于排产的工时；排产按每日排产起始小时 + 此工时计算每日可用产能，并据此跨班顺延。</td></tr>
+            <tr><td><b>小时费率（元 / 小时）</b></td><td><span class="tag def">默认 150</span></td><td>用于成本估算与看板展示，不参与排产算法。</td></tr>
+            <tr><td><b>当前状态</b></td><td><span class="tag def">默认 待机</span>，选项 运行 / 待机 / 保养 / 维修</td><td>设为「保养」或「维修」后，该设备不参与新排产；已有排程也不会再新排入。恢复后改回「运行」或「待机」即可。</td></tr>
+            <tr><td><b>上次保养日期</b></td><td><span class="tag def">默认今天</span></td><td>最近一次保养日期。</td></tr>
+            <tr><td><b>下次保养日期</b></td><td><span class="tag def">默认 30 天后</span></td><td>计划下次保养日期；看板会显示提示与保养倒计时。</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout warn"><span class="ci">⚠️</span><b>删除限制：</b>已经有排产记录或异常记录的设备不能删除，系统会提示改为「停用 / 保养 / 维修」状态。若设备不再使用，建议把状态改为「维修」或编辑停用，保留历史记录。</div>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/04-machine-add.gif" alt="新增设备操作动图" loading="lazy">
+          <figcaption><b>新增设备：</b>在设备管理点击「新增设备」→ 填写编号 M14、设备类型选「打磨机」、设备名称、所在工位 → 点击「新增设备」→ 列表出现新设备 M14。</figcaption>
+        </figure>
+      </section>
+
+      <!-- ============ 07 员工与工牌 ============ -->
+      <section class="doc" id="employees">
+        <h2><span class="step">07</span>员工与 3D 立体工牌</h2>
+        <p class="sub">新增员工时系统自动生成：工号、登录账号（与工号一致）、初始密码（Cnc@xxxx）和专属二维码。工牌为可 360° 旋转查看的 3D 立体工牌，正面展示员工个人信息与登录二维码，背面展示公司上班时间与两班倒班次。</p>
+
+        <h3>7.1 员工列表与统计</h3>
+        <ul>
+          <li>顶部统计：当前在岗加工 / 在职人数、今日待执行任务、员工机台授权数、已生成专属工牌数。</li>
+          <li>搜索框：支持按姓名、工号、机台搜索员工。</li>
+          <li>每张员工卡片：头像、姓名、在职标签、岗位、班次、工号、入职时间；登录账号与初始密码；被安排操作的机台（M 编号 + 设备类型）；当前正在加工或空闲状态；今日任务进度；按钮「<strong>编辑</strong>」「<strong>查看工牌</strong>」。</li>
+        </ul>
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>员工与工牌</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/05-employees.jpg" alt="员工与工牌页" loading="lazy">
+          <figcaption>员工与工牌列表：自动生成账号、初始密码与专属工牌；支持搜索、编辑、查看 3D 工牌。</figcaption>
+        </figure>
+
+        <h3>7.2 新增员工表单逐项说明</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>字段</th><th>默认值 / 选项</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>姓名</b> <span class="tag req">必填</span></td><td>—</td><td>员工真实姓名，会显示在工牌、任务卡与员工移动端。</td></tr>
+            <tr><td><b>岗位</b></td><td><span class="tag def">默认「操作工」</span></td><td>例如「加工中心操作工」「打磨操作工」「质检员」。</td></tr>
+            <tr><td><b>班次</b></td><td><span class="tag def">默认「白班」</span>，选项 白班 / 夜班 / 常白班 / 两班倒</td><td>显示在员工卡片与工牌正面；排产时会参考班次安排操作员。</td></tr>
+            <tr><td><b>联系电话</b> <span class="tag opt">选填</span></td><td>—</td><td>用于联系员工，可选填。</td></tr>
+            <tr><td><b>在职状态</b>（仅编辑时）</td><td>在职 / 离职</td><td>新增时默认为在职；编辑员工可改为离职，离职员工不再参与排产。</td></tr>
+            <tr><td><b>系统账号</b>（编辑时只读）</td><td>—</td><td>显示系统自动生成的登录账号，不可修改。</td></tr>
+            <tr><td><b>入职时间</b> <span class="tag req">必填</span></td><td><span class="tag def">默认今天</span></td><td>会以「入职时间 YYYY-MM-DD」印在工牌正面姓名下方，可在编辑员工时修改。</td></tr>
+            <tr><td><b>员工照片</b> <span class="tag opt">选填</span></td><td>支持 JPG / PNG</td><td>点击「选择照片」上传，系统自动裁剪为正方形并离线压缩保存到本机；也可以「移除照片」，未上传时使用姓名首字头像。</td></tr>
+            <tr><td><b>授权操作机台</b></td><td>列出当前全部设备（M01~Mxx）复选框</td><td>勾选该员工可以操作的机台；排产引擎优先把任务分配给已授权该机台的员工。</td></tr>
+            <tr><td><b>技能标签</b></td><td>11 种设备类型对应技能</td><td>如未手动勾选，系统会根据已授权机台自动推导技能标签；未勾选任何机台但勾选了对应技能的员工，可作为机动人员参与排产。</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout info"><span class="ci">ℹ️</span><b>创建成功后：</b>系统自动生成工号（如 CNC1007）、登录账号（同工号）、初始密码（如 Cnc@3336）与专属二维码，并直接打开新员工的 3D 工牌弹窗；点击「打印双面工牌」即可打印。</div>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/05-employee-add.gif" alt="新增员工操作动图" loading="lazy">
+          <figcaption><b>新增员工：</b>点击「新增员工」→ 填写姓名、岗位 → 勾选授权机台 M12 → 点击「生成账号并创建工牌」→ 系统自动生成工号、账号、初始密码并打开 3D 工牌。</figcaption>
+        </figure>
+
+        <h3>7.3 3D 工牌弹窗与全部按钮</h3>
+        <p>在员工列表点击「查看工牌」打开 3D 工牌（管理员工牌在「管理员与设置 → 管理员账号」每行点击「工牌」打开）。</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>按钮 / 区域</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><b>拖动工牌</b></td><td>按住左侧 3D 工牌左右或上下拖动可进行 3D 旋转，查看正面、侧面、背面。</td></tr>
+            <tr><td><b>翻转看背面</b></td><td>一键翻转 180°，查看公司上班时间与两班倒班次。</td></tr>
+            <tr><td><b>自动旋转 / 停止旋转</b></td><td>开启或停止工牌的自动 3D 旋转展示，方便向员工展示或录屏。</td></tr>
+            <tr><td><b>回正</b></td><td>把工牌恢复到正面标准角度。</td></tr>
+            <tr><td><b>打印双面工牌</b></td><td>打开打印窗口，正面 + 背面分别排布，可直接用打印机打印后裁剪装入卡套。</td></tr>
+            <tr><td><b>下载二维码</b></td><td>把工牌正面二维码下载为 PNG 图片，便于制作贴纸或表格。</td></tr>
+            <tr><td><b>复制链接</b></td><td>复制二维码内容（员工免密登录链接 / 管理员登录页链接）。</td></tr>
+            <tr><td><b>重置登录密码</b></td><td>为员工重新生成一个初始密码并弹窗显示；旧密码立即失效。</td></tr>
+            <tr><td><b>编辑员工信息</b></td><td>打开编辑员工弹窗，可修改姓名、岗位、班次、联系电话、入职时间、照片、授权机台、技能标签、在职状态；弹窗底部有「删除员工」按钮。</td></tr>
+            <tr><td><b>关闭</b></td><td>关闭工牌弹窗。</td></tr>
+          </tbody>
+        </table></div>
+
+        <h4>工牌正面与背面内容</h4>
+        <ul>
+          <li><strong>员工工牌正面：</strong>公司 Logo / 系统名、员工照片（或首字头像）、姓名、岗位、班次、入职时间、专属二维码、工号、登录账号、初始密码、公司名与「仅限本人使用」。</li>
+          <li><strong>工牌背面：</strong>公司上班时间——正常上班时间 <b>08:00–12:00，13:30–17:30</b>；加班 <b>18:00–21:00</b>；两班倒班次——白班 <b>08:00–20:00</b>，晚班 <b>20:00–08:00</b>；并显示当前班次与「离岗前做好设备、工件与现场交接」提醒。</li>
+        </ul>
+
+        <h4>三类工牌的样式区分</h4>
+        <div class="badge-row">
+          <div class="badge-item">
+            <img src="assets/screens/shot-badge-super-front.png" alt="超级管理员金徽工牌" loading="lazy">
+            <b><span class="tag super">超级管理员</span> 黑金 · 金徽</b>
+            <span>最高管理层专属：黑金配色与金徽，视觉等级最高；扫码后打开登录页并自动填入账号，仍需输入密码。</span>
+          </div>
+          <div class="badge-item">
+            <img src="assets/screens/shot-badge-admin-front.png" alt="管理员蓝徽工牌" loading="lazy">
+            <b><span class="tag admin">管理员</span> 蓝色 · 蓝徽</b>
+            <span>生产管理员 / 生产主管 / 计划员 / 质检主管使用：蓝色 + 蓝徽，与员工通行证明显区分。</span>
+          </div>
+          <div class="badge-item">
+            <img src="assets/screens/shot-badge-emp-front.png" alt="员工通行证工牌" loading="lazy">
+            <b><span class="tag emp">员工</span> 橙色通行证</b>
+            <span>员工使用：橙色员工通行证，正面含照片、入职时间、工号、账号、初始密码与免密二维码。</span>
+          </div>
+        </div>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/06-badge-3d.gif" alt="3D 工牌旋转操作动图" loading="lazy">
+          <figcaption><b>3D 工牌查看：</b>在员工列表点击张伟的「查看工牌」→ 点击「翻转看背面」查看公司上班时间与两班倒班次 → 点击「自动旋转」体验 3D 效果。</figcaption>
+        </figure>
+
+        <h4>工牌二维码怎么用</h4>
+        <ul>
+          <li><strong>员工工牌二维码：</strong>员工用手机微信或相机扫码，自动以该员工身份<strong>免密登录</strong>员工工作台，直接看到安排给他的机台与任务（无需输入账号密码）。</li>
+          <li><strong>管理员工牌二维码：</strong>扫码打开系统登录页并<strong>自动填入管理员登录账号</strong>，仍然需要输入密码，保证管理端安全。</li>
+          <li><strong>登录页系统二维码：</strong>只用于打开手机登录界面，不绑定具体人员；手机与电脑连接同一个 Wi-Fi / 局域网即可访问。</li>
+          <li>工牌丢失时，管理员可在员工列表点「重置登录密码」，或在编辑员工中调整信息；二维码链接本身建议妥善保管，不要外传。</li>
+        </ul>
+      </section>
+
+      <!-- ============ 08 质量与异常 ============ -->
+      <section class="doc" id="quality">
+        <h2><span class="step">08</span>质量与异常管理</h2>
+        <p class="sub">集中展示质量指标与不良分析，并统一登记 / 跟进 / 关闭来自员工或管理员的现场异常，形成质量问题闭环。</p>
+
+        <h3>8.1 质量看板指标</h3>
+        <ul>
+          <li><strong>顶部四项：</strong>一次交检合格率、累计报工数量、不良数量（含估值金额）、待关闭异常数 / 全部异常数。</li>
+          <li><strong>不良原因分布：</strong>按不良数量排序的条形图，显示每种不良原因的数量与占比。</li>
+          <li><strong>工序一次合格率：</strong>按工序从低到高排列，合格率偏低的工序会标红，提醒重点关注。</li>
+          <li><strong>异常登记与处理：</strong>列出全部异常（编号、类型、严重程度、描述、关联订单 / 设备、上报人、处理状态、处理结果）。</li>
+          <li><strong>员工质量表现：</strong>按员工显示报工总数与一次合格率。</li>
+          <li><strong>不良报工明细：</strong>展示每一笔带不良数量的报工记录（订单、工序、员工、不良原因、数量、时间）。</li>
+        </ul>
+
+        <h3>8.2 登记异常表单逐项说明</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>字段</th><th>默认值 / 选项</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>异常类型</b> <span class="tag req">必选</span></td><td>设备故障 / 质量异常 / 物料问题 / 工艺问题 / 人员安全 / 其他</td><td>用于分类统计与后续筛选。</td></tr>
+            <tr><td><b>严重程度</b></td><td><span class="tag def">默认「中」</span>，高 / 中 / 低</td><td>高严重程度会在列表中醒目标识；建议设备停机、批量质量事故选「高」。</td></tr>
+            <tr><td><b>关联订单</b> <span class="tag opt">选填</span></td><td>下拉选择订单或不关联</td><td>若异常影响某张订单，选择后可在订单详情中追溯。</td></tr>
+            <tr><td><b>关联设备</b> <span class="tag opt">选填</span></td><td>下拉选择设备或不关联</td><td>若异常发生在某台机，选择后可追溯到设备。</td></tr>
+            <tr><td><b>异常描述</b> <span class="tag req">必填</span></td><td>多行文本</td><td>描述异常现象、发生时间、影响范围、已采取的临时措施。</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>8.3 异常处理流程</h3>
+        <ol>
+          <li>在异常卡片点击「<strong>开始处理</strong>」：弹窗可填写处理进展（选填），点击「标记为处理中」，状态变为处理中，异常仍留在待处理提醒里。</li>
+          <li>处理完成后点击「<strong>处理并关闭</strong>」：填写处理结果（必填，如根本原因、已采取措施与验证结果），点击「确认关闭异常」，异常状态变为已解决并从待处理列表移出，同时记录关闭时间。</li>
+        </ol>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/11-incident-handle.gif" alt="质量异常登记与关闭操作动图" loading="lazy">
+          <figcaption><b>登记并关闭异常：</b>在「质量与异常」点击「登记异常」→ 选择异常类型「质量异常」、严重程度「高」、填写异常描述 → 提交登记 → 对列表中的异常点击「处理并关闭」，填写处理结果 → 确认关闭。</figcaption>
+        </figure>
+      </section>
+
+      <!-- ============ 09 发货管理 ============ -->
+      <section class="doc" id="shipping">
+        <h2><span class="step">09</span>发货管理</h2>
+        <p class="sub">订单全部工序完工并入库后，状态自动变为「待发货」，进入发货管理；登记物流信息并确认出库，完成从接单到发货出车间的闭环。</p>
+
+        <h3>9.1 页面结构与发货流程</h3>
+        <ul>
+          <li>顶部四项统计：待发货订单数、待发货订单金额、本月发货单数、本月发出数量（件）。</li>
+          <li><strong>待发货订单列表：</strong>显示所有已完工入库、尚未发完的订单，按交期临近程度排序；每条显示客户、产品、数量、金额、交期、已发 / 剩余数量与「创建发货单」按钮。</li>
+          <li><strong>右侧说明：</strong>展示三步发货流程（工序全部完工 → 创建发货单 → 发货出库并归档）与分批发货小贴士。</li>
+          <li><strong>底部：</strong>历史发货记录表，可按时间查看每次发货的订单、客户、数量、物流公司与运单号；右上角有「刷新数据」按钮。</li>
+        </ul>
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>发货管理</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/09-shipping.jpg" alt="发货管理页" loading="lazy">
+          <figcaption>发货管理：待发货订单按交期排序，填写物流公司与单号即可出库；支持分批发货，发齐后订单自动变为已发货。</figcaption>
+        </figure>
+
+        <h3>9.2 创建发货单表单逐项说明</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>字段</th><th>默认值 / 选项</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>本次发货数量（件）</b> <span class="tag req">必填</span></td><td><span class="tag def">默认剩余全部数量</span></td><td>支持分批出货：可填写小于剩余数量的整数。发完后若仍有剩余，订单保持「待发货」；最后一次发齐后自动变为「已发货」。</td></tr>
+            <tr><td><b>物流公司</b> <span class="tag req">必填</span></td><td>下拉建议：顺丰速运 / 德邦物流 / 京东物流 / 安能物流 / 中通快运 / 跨越速运 / 自有车队配送</td><td>可直接从常用物流公司中选择，也可以手动输入其他物流公司名称。</td></tr>
+            <tr><td><b>物流单号</b> <span class="tag req">必填</span></td><td>—</td><td>运单号、快递单号或内部派车单号。</td></tr>
+            <tr><td><b>收货人</b></td><td><span class="tag def">默认取系统设置的「默认收货人」</span>（默认 生产计划部）</td><td>本次收货联系人 / 部门，可按实际修改。</td></tr>
+            <tr><td><b>联系电话</b> <span class="tag opt">选填</span></td><td>—</td><td>收货人电话，便于物流联系。</td></tr>
+            <tr><td><b>收货地址</b></td><td><span class="tag def">默认取系统设置的「默认收货地址」</span></td><td>默认带出公司默认收货地址，可按订单实际收货地点修改。</td></tr>
+            <tr><td><b>发货备注</b> <span class="tag opt">选填</span></td><td>多行文本</td><td>包装要求、随货文件、客户签收注意事项等。</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout tip"><span class="ci">✅</span>点击「<strong>确认发货出库</strong>」后，订单的发货记录新增一条、待发货数量减少、订单动态写入一条「订单发货出库」日志；若发齐，订单状态变为「已发货」，否则保持「待发货」。</div>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/12-shipment.gif" alt="创建发货单操作动图" loading="lazy">
+          <figcaption><b>创建发货单：</b>在发货管理对待发货订单点击「创建发货单」→ 填写物流公司「顺丰速运」、物流单号与联系电话 → 点击「确认发货出库」→ 订单出库，待发货列表减少、历史发货记录新增。</figcaption>
+        </figure>
+      </section>
+
+      <!-- ============ 10 员工移动端 ============ -->
+      <section class="doc" id="employee-mobile">
+        <h2><span class="step">10</span>员工移动端工作台</h2>
+        <p class="sub">员工用手机扫自己的工牌二维码后，直接免密进入工作台；也可以用电脑或手机在登录页输入工号 / 账号和密码登录。工作台会自动列出他被安排操作哪几台机、正在做哪张订单的哪个产品、共几道工序、当前第几道工序、计划与已加工数量。</p>
+
+        <h3>10.1 工作台首页与任务信息</h3>
+        <ul>
+          <li><strong>顶部信息卡：</strong>问候语、姓名、工号、班次、当前初始密码提示（首次登录建议修改密码）；统计「安排机台 / 待完成工序 / 正在加工 / 今日已完成」。</li>
+          <li><strong>快捷按钮：</strong>「刷新任务」重新加载任务与进度；「异常上报」向管理员上报现场问题。</li>
+          <li><strong>任务卡片信息：</strong>机台编号与名称、当前工序序号（如第 2 / 4 道工序）、状态（待加工 / 进行中 / 已完成）、订单号、客户、交期、优先级、产品名称、正在加工工序名称、设备与工位、计划数量、已加工、合格、不良、进度条与剩余数量、计划起止时间。</li>
+          <li><strong>四个页签 / 底部导航：</strong>按机台查看、全部任务、我的报工、异常上报。</li>
+        </ul>
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>员工工作台（桌面端截图）</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/08-employee.jpg" alt="员工工作台" loading="lazy">
+          <figcaption>员工工作台：按机台显示任务，一眼看到订单、产品、工序总数、当前工序、数量与进度；支持开始加工、暂停、报工和异常上报。</figcaption>
+        </figure>
+
+        <h3>10.2 任务操作按钮说明</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>按钮</th><th>出现时机</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><b>开始加工</b></td><td>任务状态为「待加工」</td><td>开始计时，任务状态变为「进行中」，系统记录实际开工时间并写入操作日志。</td></tr>
+            <tr><td><b>暂停</b></td><td>任务状态为「进行中」</td><td>暂停加工计时（例如换料、等待物料、处理问题），保留当前已加工数量。</td></tr>
+            <tr><td><b>继续</b></td><td>任务暂停后</td><td>恢复加工计时。</td></tr>
+            <tr><td><b>报工 / 完工</b></td><td>任务处于待加工 / 进行中 / 暂停</td><td>打开「工序报工」弹窗，填写本次合格数量、不良数量与不良原因；提交后累计完成数量增加。</td></tr>
+            <tr><td><b>直接报工</b></td><td>部分待开始但有权限操作的任务</td><td>不点开始加工，直接打开报工弹窗登记本次完成数量。</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>10.3 报工弹窗逐项说明</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>字段</th><th>默认值 / 选项</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>本次合格数量（件）</b> <span class="tag req">必填</span></td><td><span class="tag def">默认剩余全部数量</span></td><td>可改成实际完成的合格数量（支持分批报工）。</td></tr>
+            <tr><td><b>本次不良数量（件）</b></td><td><span class="tag def">默认 0</span></td><td>本次发现的不良品数量；不良数量大于 0 时必须选择不良原因。</td></tr>
+            <tr><td><b>不良原因</b> <span class="tag req">有不良必选</span></td><td>尺寸超差 / 表面振纹·粗糙度不达标 / 毛刺·倒角不良 / 孔位偏斜·攻丝不良 / 材料缺陷 / 装夹·刀具异常 / 其他原因</td><td>用于质量看板的不良原因统计。</td></tr>
+            <tr><td><b>报工备注</b> <span class="tag opt">选填</span></td><td>—</td><td>例如此批首件检验结果、剩余件数原因、设备运行情况等。</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout info"><span class="ci">ℹ️</span><b>完成规则：</b>当累计「合格 + 不良」达到计划数量时，该工序自动标记为「已完成」；下一道工序进入可开工状态；整张订单所有工序全部完成后，订单自动进入「待发货」，可在管理员端发货管理中创建发货单。</div>
+        <figure class="gif mobile-shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示 · 手机端</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/10-employee-mobile.gif" alt="员工手机端报工操作动图" loading="lazy">
+          <figcaption><b>手机端报工：</b>员工张伟的工作台展示安排机台与加工任务 → 点击「报工 / 完工」→ 把本次合格数量改为 20 → 点击「确认报工」→ 累计完成数量与进度条更新。</figcaption>
+        </figure>
+
+        <h3>10.4 异常上报与个人菜单</h3>
+        <ul>
+          <li><strong>异常上报：</strong>点击「异常上报」或任务卡上的异常入口 → 填写异常类型（设备故障 / 质量异常 / 物料问题 / 工艺问题 / 人员安全 / 其他）、严重程度（高 / 中 / 低）、关联任务（选填）、异常描述（必填）→ 提交后立即出现在管理员的「质量与异常」列表，并生成异常编号。</li>
+          <li><strong>我的报工：</strong>查看自己历史报工记录（订单、工序、合格数、不良数、时间与备注）。</li>
+          <li><strong>账号菜单（右上角头像 / 姓名）：</strong>可「修改登录密码」（原密码 + 新密码 ≥6 位 + 确认新密码）或「退出登录」。</li>
+        </ul>
+      </section>
+
+      <!-- ============ 11 管理员与设置 ============ -->
+      <section class="doc" id="admin-settings">
+        <h2><span class="step">11</span>管理员与设置</h2>
+        <p class="sub">左侧「管理员与设置」页面用于配置企业基础信息、排产参数、管理员账号、手机扫码登录说明与操作日志，是系统级核心设置页。</p>
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>管理员与设置</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/03-admin-settings.jpg" alt="管理员与设置页" loading="lazy">
+          <figcaption>管理员与设置：左侧配置企业基础与排产参数，右侧展示手机扫码登录二维码与系统访问地址，下方为管理员账号和操作日志。</figcaption>
+        </figure>
+
+        <h3>11.1 企业基础与排产参数（逐项说明）</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>设置项</th><th>默认值 / 范围</th><th>作用与计算方式</th></tr></thead>
+          <tbody>
+            <tr><td><b>公司名称</b></td><td><span class="tag def">默认「鼎峰精密制造有限公司」</span></td><td>显示在登录页、工牌、页眉与打印内容中，可改成自己公司的名称。</td></tr>
+            <tr><td><b>系统名称</b></td><td><span class="tag def">默认「泽云工作台」</span></td><td>显示在浏览器标题、登录页与侧边栏品牌区；一般建议保留「泽云工作台」。</td></tr>
+            <tr><td><b>每日排产起始小时</b></td><td><span class="tag def">默认 08:00 开始</span>，范围 06:00 ~ 24:00 共 19 档</td><td>作为排产时每天可用工时的起算时刻；例如选 08:00 + 设备每日可用工时 10h，则每天可用时段从 08:00 起算。</td></tr>
+            <tr><td><b>排产效率系数（%）</b></td><td><span class="tag def">默认 90</span>，可设 30 ~ 130</td><td><b>实际耗时 = 标准工时 ÷ 效率系数</b>；如 90% 表示预留 10% 宽放。数值越高排产越紧凑，越低越保守。影响智能排产与手动排产结束时间推算。</td></tr>
+            <tr><td><b>默认交期天数</b></td><td><span class="tag def">默认 7</span>，可设 1 ~ 120 天</td><td>新建订单时「承诺交期」默认带出「今天 + 此天数」，可在单张订单中再修改。</td></tr>
+            <tr><td><b>默认收货人</b></td><td><span class="tag def">默认「生产计划部」</span></td><td>创建发货单时默认带出的收货人，可在发货单中按实际修改。</td></tr>
+            <tr><td><b>默认收货地址</b></td><td><span class="tag def">默认「广东省肇庆市高新区智造产业园 A3 栋」</span></td><td>创建发货单时默认带出的收货地址，可改成公司或客户常用地址。</td></tr>
+          </tbody>
+        </table></div>
+        <p>修改后点击表单右下角「<strong>保存设置</strong>」，顶部出现「系统设置已保存，新排产将按新参数执行」提示；新的效率系数与起始小时会影响之后的排产，已有排程不会被自动重算，需要时可重新排产。</p>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/02-settings-save.gif" alt="保存系统设置操作动图" loading="lazy">
+          <figcaption><b>修改并保存排产参数：</b>在「管理员与设置」把排产效率系数改为 88、默认交期天数改为 10 → 点击「保存设置」→ 顶部提示保存成功。</figcaption>
+        </figure>
+
+        <h3>11.2 管理员账号管理</h3>
+        <p>仅超级管理员可新增、停用、重置密码或删除管理员账号。管理员列表每行显示姓名、角色、登录账号、状态（在职 / 停用）、标签（初始账号 / 当前登录），以及操作按钮：<strong>工牌 / 重置密码 / 停用（启用）/ 删除</strong>。</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>添加管理员字段</th><th>填写说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>管理员姓名</b> <span class="tag req">必填</span></td><td>显示在操作日志、工牌与右上角账号菜单中。</td></tr>
+            <tr><td><b>登录账号</b> <span class="tag req">必填</span></td><td>至少 3 个字符，只能使用字母数字下划线等，作为登录用户名。</td></tr>
+            <tr><td><b>角色</b></td><td>超级管理员 / 生产管理员 / 生产主管 / 计划员 / 质检主管；权限区别见 2.2 节。</td></tr>
+            <tr><td><b>初始密码</b> <span class="tag opt">选填</span></td><td>至少 6 位；留空则系统自动生成如 <code>Adm@4821</code> 的随机密码并在创建后显示。</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li><strong>工牌：</strong>查看该管理员的 3D 工牌（超级管理员黑金金徽，普通管理员蓝色蓝徽），可旋转、打印、下载二维码、复制链接。</li>
+          <li><strong>重置密码：</strong>确认后把该管理员密码重置为一个新随机密码并弹窗显示，原密码立即失效。</li>
+          <li><strong>停用 / 启用：</strong>停用后该账号无法登录，但保留历史操作记录；需要时再启用。</li>
+          <li><strong>删除：</strong>需要确认；系统不能删除当前登录账号，且始终至少保留一名在职超级管理员，否则会提示。</li>
+        </ul>
+        <div class="callout warn"><span class="ci">🔐</span><b>安全交接提示：</b>先新增一名超级管理员 → 用新账号登录 → 再删除初始 <code>admin</code>。初始账号不要长期使用默认密码；平时也建议给每位管理员分配独立账号，便于操作日志追溯到人。</div>
+
+        <h3>11.3 手机扫码登录卡片与系统访问地址</h3>
+        <ul>
+          <li><strong>手机扫码登录卡片：</strong>展示登录页二维码、按钮「下载二维码」「复制链接」，以及说明文字（手机与电脑需连接同一 Wi-Fi / 局域网；系统登录二维码用于打开登录界面；员工工牌二维码免密直达员工工作台；管理员工牌二维码打开登录页并填入账号，仍需输入密码）。</li>
+          <li><strong>系统访问地址：</strong>分别列示「本机访问」（如 <code>http://127.0.0.1:端口</code>）、「局域网访问」（如 <code>http://192.168.x.x:端口</code>）、「手机登录页」（局域网地址 + <code>/#/login</code>）。如果手机扫码打不开，先核对手机和电脑是否连接同一局域网，以及电脑防火墙是否放行该端口。</li>
+        </ul>
+
+        <h3>11.4 操作日志</h3>
+        <p>页面底部「操作日志」记录最近系统操作与生产事件，包含操作类型（如系统初始化、智能排产完成、工序报工、开始加工、订单创建、设备状态更新、订单发货出库、订单作废等）、操作人、时间与详情；普通业务操作和强制删除都会留痕，便于追溯。</p>
+      </section>
+
+      <!-- ============ 12 系统设置 ============ -->
+      <section class="doc" id="system-settings">
+        <h2><span class="step">12</span>系统设置（操作说明 / 清空初始数据）</h2>
+        <p class="sub">左侧导航最下方的「系统设置」页包含系统介绍（作者：曾扬）、图文操作教学、清空初始数据与数据概览快捷入口。该页面可以放在离线环境里直接浏览学习。</p>
+        <figure class="shot">
+          <div class="fig-head"><span class="fig-badge"><i></i>系统设置</span><span class="fig-zoom">点击放大</span></div>
+          <img src="assets/screens/11-settings.jpg" alt="系统设置页" loading="lazy">
+          <figcaption>系统设置：左侧是系统介绍与图文操作教学（10 步 / 12 张图，点击图片可放大）；右侧是清空初始数据卡片、数据概览与快捷入口。</figcaption>
+        </figure>
+
+        <h3>12.1 系统介绍与图文操作教学</h3>
+        <ul>
+          <li><strong>系统介绍：</strong>说明泽云工作台是面向 CNC 机加工车间的轻量生产管理系统，覆盖订单、工艺路线、有限产能智能排产、扫码报工、质量异常与发货出库；页面标注「作者：曾扬」。</li>
+          <li><strong>图文操作教学：</strong>共 10 步教学卡片，每步包含操作路径、说明、截图（点击可放大）与要点提示，覆盖登录、新建超级管理员、配置设备、添加员工与 3D 工牌、新建订单、智能 / 手动排产、员工报工、质量异常与发货、系统设置清空数据等全流程。</li>
+        </ul>
+
+        <h3>12.2 清空初始数据（从零开始建自己的订单）</h3>
+        <p>首次安装系统会自带默认演示订单、设备、员工等初始数据。确认不再需要默认数据后，超级管理员可按下面步骤清空，建立自己的正式数据：</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>项目</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>可见条件</b></td><td>仅超级管理员可点击「清空初始数据」；普通管理员按钮禁用并提示仅超级管理员可操作。</td></tr>
+            <tr><td><b>统计计数</b></td><td>卡片显示当前订单、排程、报工、发货、异常、设备、员工、日志的数量，清空前可核对将影响的数据量。</td></tr>
+            <tr><td><b>清空说明</b></td><td>默认清空：全部订单、工艺路线、排程、报工、发货、异常记录和操作日志；可选同时清空全部设备与员工账号及工牌二维码（员工将无法登录）；始终保留管理员账号、公司名称、系统名称与排产参数；演示账号独立演示数据不受影响。</td></tr>
+            <tr><td><b>勾选项「同时清空全部设备与员工账号」</b></td><td>勾选后设备（当前 N 台）与员工账号（当前 N 人，含工牌二维码）一并删除；不勾选则保留现有设备与员工，只清订单和生产记录。</td></tr>
+            <tr><td><b>确认文字</b> <span class="tag req">必填</span></td><td>必须准确输入 <code>清空数据</code> 四个字，防止误触。</td></tr>
+            <tr><td><b>当前管理员登录密码</b> <span class="tag req">必填</span></td><td>输入当前登录的超级管理员密码进行身份验证。</td></tr>
+            <tr><td><b>二次确认框</b></td><td>点击「确认清空初始数据」后还会弹出「再次确认：清空初始数据」对话框，需再点击「确定清空」（或点「再想想」取消）；执行后不可恢复。</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout danger"><span class="ci">⛔</span><b>高危操作提醒：</b>清空后数据无法恢复，建议先确认没有需要保留的正式订单。如果只是想去掉默认内容，可以先「清空初始数据」但<strong>不勾选</strong>同时清空设备与员工，这样设备与员工资料仍然保留，只需重新建订单即可。演示账号的数据不会被清空，仍可随时用于学习。</div>
+        <figure class="gif">
+          <div class="fig-head"><span class="fig-badge"><i></i>GIF 动态演示</span><span class="fig-zoom">点击放大 · 自动循环</span></div>
+          <img src="assets/gifs/13-clear-data.gif" alt="清空初始数据操作动图" loading="lazy">
+          <figcaption><b>清空初始数据：</b>在「系统设置」点击「清空初始数据」→ 输入「清空数据」和当前密码 → 点击「确认清空初始数据」→ 在最终确认框点击「确定清空」→ 跳转到空订单列表，可按自己的业务重建订单。</figcaption>
+        </figure>
+
+        <h3>12.3 数据概览与快捷入口</h3>
+        <p>页面右侧「数据概览」卡片提供四个快捷入口：<strong>去订单管理、去设备管理、去员工与工牌、管理员与设置</strong>，清空后可直接点击进入对应页面重新建立数据。</p>
+      </section>
+
+      <!-- ============ 13 全局 ============ -->
+      <section class="doc" id="global">
+        <h2><span class="step">13</span>消息提醒与全局账号菜单</h2>
+        <h3>13.1 顶部通知铃铛</h3>
+        <ul>
+          <li>管理员端顶栏右上角有通知铃铛，红色数字表示未读提醒数量（例如待处理异常、交付风险、待排产订单等）。</li>
+          <li>点击铃铛打开提醒列表；点击某条提醒可跳转到对应页面（订单管理、智能排产、质量与异常等）处理。</li>
+        </ul>
+        <h3>13.2 右上角账号菜单</h3>
+        <ul>
+          <li>显示当前登录人姓名、角色（超级管理员 / 生产管理员等）与头像。</li>
+          <li>点击展开菜单：<strong>修改密码</strong>（原密码、新密码至少 6 位、确认新密码）与<strong>退出登录</strong>。</li>
+          <li>退出后返回登录页；如果之前在演示模式，退出后重新点击「演示账号」即可恢复默认演示数据。</li>
+        </ul>
+      </section>
+
+      <!-- ============ 14 附录 ============ -->
+      <section class="doc" id="appendix">
+        <h2><span class="step">14</span>附录：字段默认值与速查表</h2>
+
+        <h3>14.1 设备类型（11 种固定顺序）</h3>
+        <div class="chips">
+          <span><b>1</b> 立式加工中心</span><span><b>2</b> 卧式加工中心</span><span><b>3</b> 龙门精雕</span><span><b>4</b> FSW搅拌摩擦焊</span><span><b>5</b> 铝材下料锯床</span><span><b>6</b> 打磨机</span><span><b>7</b> 液压整形机</span><span><b>8</b> 数控车床</span><span><b>9</b> 钻攻中心</span><span><b>10</b> 磨床</span><span><b>11</b> 质检</span>
+        </div>
+
+        <h3>14.2 工艺路线模板明细</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>模板</th><th>工序明细（工序名称 · 设备类型 · 单件工时 · 单次装夹时间）</th></tr></thead>
+          <tbody>
+            <tr><td><b>立式加工标准路线</b>（4 道）</td><td>粗铣 · 立式加工中心 · 2.5 分/件 · 30 分；精铣 · 立式加工中心 · 4 分/件 · 30 分；钻孔攻丝 · 钻攻中心 · 1.5 分/件 · 15 分；成品检验 · 质检 · 1 分/件 · 10 分</td></tr>
+            <tr><td><b>轴类车削路线</b>（4 道）</td><td>粗车 · 数控车床 · 1.5 分/件 · 25 分；精车 · 数控车床 · 2.5 分/件 · 25 分；外圆磨削 · 磨床 · 1.5 分/件 · 20 分；成品检验 · 质检 · 1 分/件 · 10 分</td></tr>
+            <tr><td><b>板件精雕路线</b>（5 道）</td><td>铝材下料 · 铝材下料锯床 · 1.5 分/件 · 15 分；龙门精雕 · 龙门精雕 · 6 分/件 · 30 分；打磨 · 打磨机 · 2 分/件 · 15 分；液压整形 · 液压整形机 · 1.5 分/件 · 20 分；成品检验 · 质检 · 1 分/件 · 10 分</td></tr>
+            <tr><td><b>铝型材 FSW 焊接路线</b>（5 道）</td><td>铝材下料 · 铝材下料锯床 · 1.2 分/件 · 15 分；FSW搅拌摩擦焊 · FSW搅拌摩擦焊 · 3 分/件 · 25 分；打磨 · 打磨机 · 1.5 分/件 · 10 分；液压整形 · 液压整形机 · 1.2 分/件 · 15 分；成品检验 · 质检 · 1 分/件 · 10 分</td></tr>
+            <tr><td><b>快速加工路线</b>（2 道）</td><td>CNC加工 · 立式加工中心 · 2 分/件 · 20 分；成品检验 · 质检 · 0.8 分/件 · 5 分</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>14.3 常用默认值速查</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>位置</th><th>字段</th><th>默认值</th></tr></thead>
+          <tbody>
+            <tr><td>管理员与设置</td><td>公司名称 / 系统名称</td><td>鼎峰精密制造有限公司 / 泽云工作台</td></tr>
+            <tr><td>管理员与设置</td><td>每日排产起始小时 / 排产效率系数</td><td>08:00 开始 / 90%</td></tr>
+            <tr><td>管理员与设置</td><td>默认交期天数 / 默认收货人 / 默认收货地址</td><td>7 天 / 生产计划部 / 广东省肇庆市高新区智造产业园 A3 栋</td></tr>
+            <tr><td>设备管理</td><td>每日可用工时 / 小时费率 / 当前状态</td><td>8 小时 / 150 元每小时 / 待机</td></tr>
+            <tr><td>设备管理</td><td>上次保养日期 / 下次保养日期</td><td>今天 / 30 天后</td></tr>
+            <tr><td>员工与工牌</td><td>岗位 / 班次 / 入职时间</td><td>操作工 / 白班 / 今天</td></tr>
+            <tr><td>订单管理</td><td>订单数量 / 销售单价 / 优先级 / 交期</td><td>100 件 / 0 元 / 中 / 今天 + 默认交期天数</td></tr>
+            <tr><td>质量与异常</td><td>异常严重程度</td><td>中</td></tr>
+            <tr><td>发货管理</td><td>本次发货数量 / 收货人 / 地址</td><td>剩余全部 / 系统设置默认收货人 / 默认收货地址</td></tr>
+            <tr><td>员工报工</td><td>本次合格数量 / 本次不良数量</td><td>剩余全部 / 0</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>14.4 班次与作息时间</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>项目</th><th>时间</th></tr></thead>
+          <tbody>
+            <tr><td>正常上班时间（上午）</td><td>08:00 – 12:00</td></tr>
+            <tr><td>正常上班时间（下午）</td><td>13:30 – 17:30</td></tr>
+            <tr><td>加班</td><td>18:00 – 21:00</td></tr>
+            <tr><td>两班倒 · 白班</td><td>08:00 – 20:00</td></tr>
+            <tr><td>两班倒 · 晚班</td><td>20:00 – 08:00</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <!-- ============ 15 FAQ ============ -->
+      <section class="doc" id="faq">
+        <h2><span class="step">15</span>常见问题与离线运维</h2>
+
+        <details open>
+          <summary>手机扫描二维码打不开 / 空白页怎么办？</summary>
+          <div class="body">
+            <ol>
+              <li>确认手机和运行系统的电脑连接的是<strong>同一个 Wi-Fi / 局域网</strong>（不能一个连家用 Wi-Fi、一个连手机热点）。</li>
+              <li>到「管理员与设置 → 系统访问地址」查看「局域网访问」地址；在手机浏览器地址栏直接输入该地址测试能否打开。若显示 IP 不对（例如 127.0.0.1 或 192.168.1.11 不是当前网络），请重启系统或让电脑重新获取局域网 IP。</li>
+              <li>检查 Windows 防火墙是否允许程序访问网络：首次启动时如果弹出「Windows 安全中心警报」，勾选专用网络并点击「允许访问」；或手动在防火墙放行系统程序 / 对应端口。</li>
+              <li>公司 Wi-Fi 可能开启「AP 隔离 / 客户端隔离」，会阻止无线设备互相访问。可改用电脑有线网络 + 手机连同一交换机路由器，或让网络管理员关闭 AP 隔离。</li>
+              <li>手机端扫码打不开可先尝试用手机相机或微信直接扫工牌上的二维码（员工工牌二维码免密直达工作台）；也可以用手机浏览器手动输入登录页地址 + 账号密码登录。</li>
+              <li>若提示「浏览器不支持摄像头识别二维码」，请使用 Edge / Chrome 浏览器并允许摄像头权限，或直接用「粘贴工牌链接 / 凭证」或输入账号密码登录，不依赖摄像头也能正常使用。</li>
+            </ol>
+          </div>
+        </details>
+
+        <details>
+          <summary>为什么我新建了超级管理员之后要删除初始 admin？怎么删？</summary>
+          <div class="body">
+            初始账号 <code>admin / Admin@123</code> 是系统自带的默认账号，知道默认密码的人都能登录，存在安全风险。正确顺序：用初始 admin 登录 →「管理员与设置 → 添加管理员」创建新的超级管理员（角色选超级管理员，记下自动生成的初始密码）→ 退出登录 → 用新超级管理员账号登录 → 回到「管理员与设置」在 <code>admin</code> 行点「删除」并确认。系统始终至少保留一名在职超管，且不能删除当前登录账号，所以顺序不能反过来。
+          </div>
+        </details>
+
+        <details>
+          <summary>演示账号和正式账号数据会混在一起吗？</summary>
+          <div class="body">
+            不会。登录页「演示账号」是独立入口，始终使用一套默认演示数据，和正式「账号登录」的数据完全隔离。演示模式下新建订单、排产、报工、清空数据等所有操作都不会影响正式数据；即使你删除了初始 admin、清空了正式数据，演示账号仍然带有默认演示数据，适合给新员工学习使用。
+          </div>
+        </details>
+
+        <details>
+          <summary>清空初始数据会把管理员账号和公司信息也删掉吗？</summary>
+          <div class="body">
+            不会。清空初始数据始终保留管理员账号、公司名称、系统名称与排产参数。默认只清空订单、工艺路线、排程、报工、发货、异常记录和操作日志；只有手动勾选「同时清空全部设备与员工账号」时，才会把设备、员工账号及工牌二维码一并删除。演示账号的演示数据不受影响。
+          </div>
+        </details>
+
+        <details>
+          <summary>为什么设备删除不了？</summary>
+          <div class="body">
+            已经有关联排程或异常记录的设备不能删除，这是为了保留历史数据和排产追溯。如果设备不再使用，可以编辑设备把当前状态改为「保养」或「维修」，这样它不会被排入新排程，同时历史记录仍然保留。
+          </div>
+        </details>
+
+        <details>
+          <summary>员工工牌二维码和管理员工牌二维码有什么区别？</summary>
+          <div class="body">
+            员工工牌二维码是员工个人免密登录凭证，扫码后直接以员工身份进入员工移动端工作台；管理员工牌二维码打开系统登录页并自动填入管理员账号，仍需输入密码；登录页右侧的系统二维码只用于打开手机登录界面，不绑定人员。超级管理员和普通管理员的工牌分别为黑金金徽和蓝色蓝徽，与橙色员工通行证明显区分。
+          </div>
+        </details>
+
+        <details>
+          <summary>系统是离线版，换一台电脑或重装系统数据还在吗？</summary>
+          <div class="body">
+            离线版的数据保存在本机 SQLite 数据文件中，不依赖外网也不上传云端。因此数据随这台电脑的磁盘保存：重装系统、换电脑或删除数据目录前，请先备份数据文件。安装包与便携版程序只是运行环境，不会替代数据文件；把整个程序目录（含数据文件）复制到另一台电脑并保持端口一致即可迁移，但请避免两台电脑同时写同一份数据文件。
+          </div>
+        </details>
+
+        <details>
+          <summary>怎么把这份操作说明和动图带走？</summary>
+          <div class="body">
+            本手册位于离线版文件夹的「操作说明」子目录中：入口是 <code>泽云工作台-详细操作说明.html</code>，GIF 动图在 <code>assets/gifs/</code>，静态截图在 <code>assets/screens/</code>。整个「操作说明」文件夹保持相对目录结构一起复制，双击 HTML 即可离线在浏览器中查看，不需要联网。
+          </div>
+        </details>
+      </section>
+
+      <div class="doc-foot">
+        泽云工作台 · CNC 智能生产管理系统 · 详细操作说明手册<br>
+        作者：曾扬　|　完全离线保存版　|　配套 13 段真实操作动图 + 12 张教学截图
+      </div>
+    </div>
+  </main>
+</div>
+
+<button class="top-btn" id="topBtn" title="回到顶部">↑</button>
+<div class="overlay" id="overlay">
+  <button class="close" aria-label="关闭">×</button>
+  <img id="overlayImg" src="" alt="">
+  <div class="cap" id="overlayCap"></div>
+</div>
+
+<script>
+(function(){
+  var sidebar = document.getElementById('sidebar');
+  var toggle = document.getElementById('sbToggle');
+  // 移动端目录开关
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  document.querySelectorAll('#toc a').forEach(function(a){
+    a.addEventListener('click', function(){ if (window.innerWidth <= 980) sidebar.classList.remove('open'); });
+  });
+
+  // 阅读进度与回到顶部
+  var progress = document.getElementById('progress');
+  var topBtn = document.getElementById('topBtn');
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    progress.style.width = p.toFixed(1) + '%';
+    topBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  topBtn.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  // 目录搜索
+  var search = document.getElementById('tocSearch');
+  search.addEventListener('input', function(){
+    var q = this.value.trim().toLowerCase();
+    var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+    links.forEach(function(a){
+      var hit = !q || a.textContent.toLowerCase().indexOf(q) >= 0;
+      a.style.display = hit ? '' : 'none';
+    });
+    document.querySelectorAll('.sb-group').forEach(function(g){
+      var next = g.nextElementSibling, any = false;
+      while (next && !next.classList.contains('sb-group')) {
+        if (next.style.display !== 'none') { any = true; break; }
+        next = next.nextElementSibling;
+      }
+      g.style.display = any ? '' : 'none';
+    });
+  });
+
+  // 当前章节高亮
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+  var current = null;
+  function setActive(id){
+    if (current === id) return;
+    current = id;
+    links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + id); });
+    var active = map[id];
+    if (active && active.scrollIntoView && window.innerWidth > 980) {
+      // 仅在侧栏内部滚动，避免带动页面
+      var toc = document.getElementById('toc');
+      var top = active.offsetTop - toc.offsetTop - 90;
+      if (active.offsetTop < toc.scrollTop + 40 || active.offsetTop > toc.scrollTop + toc.clientHeight - 60) {
+        toc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting) setActive(en.target.id); });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+    sections.forEach(function(s){ io.observe(s); });
+  }
+
+  // 图片放大预览（GIF 在预览层继续播放）
+  var overlay = document.getElementById('overlay');
+  var overlayImg = document.getElementById('overlayImg');
+  var overlayCap = document.getElementById('overlayCap');
+  function openOverlay(img){
+    overlayImg.src = img.getAttribute('src');
+    overlayImg.alt = img.alt || '';
+    var fig = img.closest('figure');
+    var cap = fig ? (fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent.trim() : '') : (img.alt || '');
+    overlayCap.textContent = cap;
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeOverlay(){
+    overlay.classList.remove('show');
+    overlayImg.src = '';
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('figure img, .badge-item img').forEach(function(img){
+    img.addEventListener('click', function(){ openOverlay(img); });
+  });
+  overlay.addEventListener('click', closeOverlay);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeOverlay(); });
+})();
+</script>
+</body>
+</html>

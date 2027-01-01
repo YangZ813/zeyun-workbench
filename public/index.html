@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1526">
+  <title>泽云工作台 · CNC 智能生产管理系统</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/vendor/jsQR.js"></script>
+</head>
+<body>
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-logo">
+      <div class="brand-mark large"><span>泽</span></div>
+      <div class="boot-title">泽云 <em>工作台</em></div>
+    </div>
+    <div class="boot-bar"><i></i></div>
+    <p>正在唤醒智能排产引擎…</p>
+  </div>
+
+  <div id="login-view" class="view hidden"></div>
+  <div id="admin-app" class="view hidden"></div>
+  <div id="employee-app" class="view hidden"></div>
+
+  <div id="overlay-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+
+  <script src="/js/core.js"></script>
+  <script src="/js/admin-ops.js"></script>
+  <script src="/js/admin-resources.js"></script>
+  <script src="/js/employee.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>
