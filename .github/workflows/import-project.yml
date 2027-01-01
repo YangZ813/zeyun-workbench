@@ -1,0 +1,111 @@
+name: Import project and publish
+
+on:
+  push:
+    paths:
+      - '.github/workflows/import-project.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: zeyun-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download repository bundle
+        run: |
+          curl -L --fail --retry 4 --retry-delay 3 -o /tmp/repo.zip "https://aka.doubaocdn.com/s/1eYePFecHN"
+          unzip -tq /tmp/repo.zip
+          rm -rf /tmp/repo && mkdir -p /tmp/repo
+          python3 -m zipfile -e /tmp/repo.zip /tmp/repo
+          test -f /tmp/repo/server.js
+          test -f /tmp/repo/docs/index.html
+
+      - name: Import files
+        run: |
+          rsync -a --exclude '.git' --exclude '.github' /tmp/repo/ ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to import"
+          else
+            git commit -m "feat: add Zeyun Workbench source, docs and video tutorials"
+            git push origin HEAD:main
+          fi
+
+  release:
+    needs: import
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release bundle
+        run: |
+          curl -L --fail --retry 4 --retry-delay 3 -o /tmp/release.zip "https://aka.doubaocdn.com/s/SY2KzVRBPg"
+          unzip -tq /tmp/release.zip
+          rm -rf /tmp/release && mkdir -p /tmp/release
+          python3 -m zipfile -e /tmp/release.zip /tmp/release
+          ls -lh /tmp/release
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v1.0.0 already exists"
+          else
+            gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --title "泽云工作台 v1.0.0" --notes "CNC 智能生产管理系统 Windows 安装版。包含智能排产、手动排产、一人多机、首件完工即流转、3D 立体工牌、扫码报工与全流程追溯。项目主页：https://yangz813.github.io/zeyun-workbench/" /tmp/release/Zeyun-MES-v2-Setup-1.0.0.exe /tmp/release/Zeyun-MES-v2-README.txt
+          fi
+
+  pages:
+    needs: import
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  cleanup:
+    needs: [import, release, pages]
+    if: always() && needs.import.result == 'success' && needs.release.result == 'success' && needs.pages.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Remove temporary import workflow
+        run: |
+          git rm -f .github/workflows/import-project.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: remove temporary import workflow"
+          git push origin HEAD:main
